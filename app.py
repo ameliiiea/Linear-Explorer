@@ -268,6 +268,54 @@ dark_btn_css = (
 st.markdown(
     f"""
     <style>
+    @media (max-width: 900px) {
+            .block-container {
+                padding-top: 1rem !important;
+                padding-left: 0.9rem !important;
+                padding-right: 0.9rem !important;
+            }
+            .top-bar {
+                gap: 10px;
+                padding: 8px 2px 12px 2px;
+            }
+            .brand-text {
+                font-size: 1.9rem !important;
+            }
+            .nav-right {
+                gap: 12px;
+                margin-left: 0;
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .nav-link {
+                font-size: 0.95rem !important;
+                white-space: nowrap;
+                flex: 0 0 auto;
+            }
+            .kpi-value {
+                font-size: 1.05rem !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .brand-text {
+                font-size: 1.55rem !important;
+            }
+            /* Bikin baris tombol Mini Missions turun jadi 2x2 di HP */
+            [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="mission_tab_"]),
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) {
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) > div {
+                flex: 1 1 calc(50% - 8px) !important;
+                min-width: calc(50% - 8px) !important;
+                max-width: calc(50% - 8px) !important;
+            }
+        }
         {font_face_css}
         {bg_css}
         {font_apply_css}
@@ -514,14 +562,19 @@ st.markdown(
 
 music_path = find_music_file()
 if music_path is not None:
-    mime_audio = "audio/mp4" if music_path.suffix.lower() == ".mp4" else "audio/mpeg"
-    if music_path.parent == STATIC_DIR:
-        audio_url = f"/app/static/{music_path.name}"
-    else:
-        b64_audio = base64.b64encode(music_path.read_bytes()).decode("ascii")
-        audio_url = f"data:{mime_audio};base64,{b64_audio}"
+    ext = music_path.suffix.lower()
+    mime_audio = {
+        ".mp4": "video/mp4",
+        ".m4a": "audio/mp4",
+        ".mp3": "audio/mpeg",
+        ".ogg": "audio/ogg",
+        ".wav": "audio/wav",
+    }.get(ext, "audio/mp4")
 
-    target_gain = 0.35  # ubah 0.03 - 0.15 sesuai selera
+    b64_audio = base64.b64encode(music_path.read_bytes()).decode("ascii")
+    audio_url = f"data:{mime_audio};base64,{b64_audio}"
+
+    target_gain = 0.35
     src_sig = f"{music_path.name}:{music_path.stat().st_size}:g{target_gain}"
     default_muted_js = "false" if st.session_state["music_on"] else "true"
 
@@ -541,8 +594,8 @@ if music_path is not None:
 
             const audioId = "linear-explorer-bgm";
             const btnId = "linear-explorer-bgm-btn";
-            const muteKey = "linear_explorer_bgm_muted_v1";
-            const timeKey = "linear_explorer_bgm_time_v1";
+            const muteKey = "linear_explorer_bgm_muted_v2";
+            const timeKey = "linear_explorer_bgm_time_v2";
             const srcUrl = "{audio_url}";
             const sig = "{src_sig}";
             const targetGain = {target_gain};
@@ -563,76 +616,41 @@ if music_path is not None:
                 audio.loop = true;
                 audio.preload = "auto";
                 audio.playsInline = true;
+                audio.setAttribute("playsinline", "");
+                audio.setAttribute("webkit-playsinline", "");
                 audio.style.display = "none";
                 doc.body.appendChild(audio);
             }}
             rootWin.__linearExplorerAudio = audio;
-
-            const applyVolume = () => {{
-                audio.volume = targetGain;
-                try {{
-                    const AudioCtx = rootWin.AudioContext || rootWin.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    if (!rootWin.__bgmAudioCtx && !audio.dataset.webAudioBound) {{
-                        const ctx = new AudioCtx();
-                        const srcNode = ctx.createMediaElementSource(audio);
-                        const gainNode = ctx.createGain();
-                        gainNode.gain.value = targetGain;
-                        srcNode.connect(gainNode);
-                        gainNode.connect(ctx.destination);
-                        rootWin.__bgmAudioCtx = ctx;
-                        rootWin.__bgmGainNode = gainNode;
-                        audio.dataset.webAudioBound = "1";
-                    }}
-                    if (rootWin.__bgmGainNode) {{
-                        rootWin.__bgmGainNode.gain.value = targetGain;
-                    }}
-                    if (rootWin.__bgmAudioCtx && rootWin.__bgmAudioCtx.state === "suspended") {{
-                        rootWin.__bgmAudioCtx.resume().catch(() => {{}});
-                    }}
-                }} catch (_) {{
-                    audio.volume = targetGain;
-                }}
-            }};
 
             if (audio.dataset.sig !== sig) {{
                 audio.dataset.sig = sig;
                 audio.src = srcUrl;
                 audio.load();
             }}
+            audio.volume = targetGain;
             audio.muted = isMuted;
-            applyVolume();
-
-            const restoreTimeIfNeeded = () => {{
-                try {{
-                    const savedT = parseFloat(rootWin.sessionStorage.getItem(timeKey) || "0");
-                    if (
-                        savedT > 0 &&
-                        audio.readyState >= 1 &&
-                        Math.abs((audio.currentTime || 0) - savedT) > 1.5
-                    ) {{
-                        audio.currentTime = savedT;
-                    }}
-                }} catch (_) {{}}
-            }};
 
             const syncBtn = () => {{
                 const btn = doc.getElementById(btnId);
                 if (!btn) return;
+                const isPlaying = !audio.paused && !audio.muted;
                 const isOn = !rootWin.__bgmManualMute;
-                btn.textContent = isOn ? "♪" : "✕";
-                btn.title = isOn ? "Music ON" : "Music OFF";
+                btn.textContent = isOn ? (isPlaying ? "♪" : "▶") : "✕";
+                btn.title = isOn ? (isPlaying ? "Music ON" : "Tap to Play Music") : "Music OFF";
                 btn.style.background = isOn ? "#2a1c13" : "#faf6f0";
                 btn.style.color = isOn ? "#fffaf4" : "#2a1c13";
             }};
 
-            const playInstant = () => {{
+            const tryPlay = () => {{
                 if (rootWin.__bgmManualMute) return;
                 audio.muted = false;
-                applyVolume();
-                restoreTimeIfNeeded();
-                if (audio.paused) {{
-                    audio.play().catch(() => {{}});
+                audio.volume = targetGain;
+                const p = audio.play();
+                if (p && typeof p.then === "function") {{
+                    p.then(syncBtn).catch(syncBtn);
+                }} else {{
+                    syncBtn();
                 }}
             }};
 
@@ -641,65 +659,65 @@ if music_path is not None:
                 btn = doc.createElement("button");
                 btn.id = btnId;
                 btn.type = "button";
+                const isMobile = rootWin.innerWidth <= 768;
                 Object.assign(btn.style, {{
                     position: "fixed",
-                    top: "12px",
-                    right: "118px",
-                    width: "30px",
-                    height: "30px",
+                    top: isMobile ? "auto" : "12px",
+                    bottom: isMobile ? "16px" : "auto",
+                    right: isMobile ? "16px" : "118px",
+                    width: "36px",
+                    height: "36px",
                     borderRadius: "999px",
                     border: "1.5px solid rgba(42, 28, 19, 0.35)",
-                    fontSize: "13px",
+                    fontSize: "14px",
                     fontWeight: "700",
                     cursor: "pointer",
                     zIndex: "1000050",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    boxShadow: "0 2px 6px rgba(0,0,0,0.14)",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
                 }});
                 btn.addEventListener("click", (e) => {{
                     e.preventDefault();
                     e.stopPropagation();
-                    rootWin.__bgmManualMute = !rootWin.__bgmManualMute;
-                    try {{
-                        rootWin.localStorage.setItem(muteKey, String(rootWin.__bgmManualMute));
-                    }} catch (_) {{}}
-                    audio.muted = rootWin.__bgmManualMute;
-                    applyVolume();
-                    if (!rootWin.__bgmManualMute) {{
-                        playInstant();
+                    if (rootWin.__bgmManualMute) {{
+                        rootWin.__bgmManualMute = false;
+                        try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
+                        tryPlay();
+                    }} else if (audio.paused) {{
+                        tryPlay();
+                    }} else {{
+                        rootWin.__bgmManualMute = true;
+                        audio.pause();
+                        try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
                     }}
                     syncBtn();
                 }});
                 doc.body.appendChild(btn);
             }}
-            syncBtn();
 
             if (!rootWin.__bgmBound) {{
                 rootWin.__bgmBound = true;
-                audio.addEventListener("loadedmetadata", restoreTimeIfNeeded);
+                audio.addEventListener("play", syncBtn);
+                audio.addEventListener("pause", syncBtn);
                 audio.addEventListener("timeupdate", () => {{
-                    try {{
-                        rootWin.sessionStorage.setItem(timeKey, String(audio.currentTime || 0));
-                    }} catch (_) {{}}
+                    try {{ rootWin.sessionStorage.setItem(timeKey, String(audio.currentTime || 0)); }} catch (_) {{}}
                 }});
-                const onAnyGesture = (e) => {{
+                const onGesture = (e) => {{
                     if (e && e.target && e.target.id === btnId) return;
-                    playInstant();
-                    syncBtn();
-                }};
-                doc.addEventListener("pointerdown", onAnyGesture, {{ passive: true }});
-                doc.addEventListener("keydown", onAnyGesture, {{ passive: true }});
-                rootWin.addEventListener("pageshow", () => {{
-                    if (!rootWin.__bgmManualMute) {{
-                        playInstant();
+                    if (!rootWin.__bgmManualMute && audio.paused) {{
+                        tryPlay();
                     }}
-                }});
+                }};
+                doc.addEventListener("pointerdown", onGesture, {{ passive: true }});
+                doc.addEventListener("touchend", onGesture, {{ passive: true }});
+                doc.addEventListener("keydown", onGesture, {{ passive: true }});
             }}
 
+            syncBtn();
             if (!rootWin.__bgmManualMute && audio.paused) {{
-                playInstant();
+                tryPlay();
             }}
         }})();
         </script>
