@@ -655,54 +655,54 @@ if music_path is not None:
             }};
 
             doc.querySelectorAll('[id="' + btnId + '"]').forEach((el, idx) => {
-            if (idx > 0) el.remove();
-        });
+                if (idx > 0) el.remove();
+            });
 
-        let btn = doc.getElementById(btnId);
-        if (!btn) {{
-            btn = doc.createElement("button");
-            btn.id = btnId;
-            btn.type = "button";
-            btn.addEventListener("click", (e) => {{
-                e.preventDefault();
-                e.stopPropagation();
-                if (rootWin.__bgmManualMute) {{
-                    rootWin.__bgmManualMute = false;
-                    try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
-                    tryPlay();
-                }} else if (audio.paused) {{
-                    tryPlay();
-                }} else {{
-                    rootWin.__bgmManualMute = true;
-                    audio.pause();
-                    try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
-                }}
-                syncBtn();
+            let btn = doc.getElementById(btnId);
+            if (!btn) {{
+                btn = doc.createElement("button");
+                btn.id = btnId;
+                btn.type = "button";
+                btn.addEventListener("click", (e) => {{
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (rootWin.__bgmManualMute) {{
+                        rootWin.__bgmManualMute = false;
+                        try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
+                        tryPlay();
+                    }} else if (audio.paused) {{
+                        tryPlay();
+                    }} else {{
+                        rootWin.__bgmManualMute = true;
+                        audio.pause();
+                        try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
+                    }}
+                    syncBtn();
+                }});
+                doc.body.appendChild(btn);
+            }}
+
+            const w = rootWin.innerWidth || window.innerWidth || 1280;
+            const isMobile = w <= 768;
+            const isTablet = w > 768 && w <= 1180;
+            Object.assign(btn.style, {{
+                position: "fixed",
+                top: isMobile ? "54px" : "12px",
+                bottom: "auto",
+                right: isMobile ? "16px" : (isTablet ? "155px" : "240px"),
+                width: "32px",
+                height: "32px",
+                borderRadius: "999px",
+                border: "1.5px solid rgba(42, 28, 19, 0.35)",
+                fontSize: "13px",
+                fontWeight: "700",
+                cursor: "pointer",
+                zIndex: "2147483647",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
             }});
-            doc.body.appendChild(btn);
-        }}
-
-        const w = rootWin.innerWidth || window.innerWidth || 1280;
-        const isMobile = w <= 768;
-        const isTablet = w > 768 && w <= 1180;
-        Object.assign(btn.style, {{
-            position: "fixed",
-            top: isMobile ? "54px" : "12px",
-            bottom: "auto",
-            right: isMobile ? "16px" : (isTablet ? "155px" : "240px"),
-            width: "32px",
-            height: "32px",
-            borderRadius: "999px",
-            border: "1.5px solid rgba(42, 28, 19, 0.35)",
-            fontSize: "13px",
-            fontWeight: "700",
-            cursor: "pointer",
-            zIndex: "2147483647",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
-        }});
                 btn.addEventListener("click", (e) => {{
                     e.preventDefault();
                     e.stopPropagation();
