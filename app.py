@@ -578,39 +578,39 @@ if music_path is not None:
     src_sig = f"{music_path.name}:{music_path.stat().st_size}:g{target_gain}"
     default_muted_js = "false" if st.session_state["music_on"] else "true"
 
-    components.html(
-        f"""
+    bgm_js = """
         <script>
-        (function() {{
+    (    function() {
             let rootWin = window.parent;
-            try {{
-                if (window.top && window.top.document && window.top !== window) {{
+            try {
+                if (window.top && window.top.document && window.top !== window) {
                     rootWin = window.top;
-                }}
-            }} catch (_) {{
-                rootWin = window.parent;
-            }}
+                }
+            } catch (_) {
+            rootWin = window.parent;
+            }
             const doc = rootWin.document;
 
             const audioId = "linear-explorer-bgm";
             const btnId = "linear-explorer-bgm-btn";
             const muteKey = "linear_explorer_bgm_muted_v2";
             const timeKey = "linear_explorer_bgm_time_v2";
-            const srcUrl = "{audio_url}";
-            const sig = "{src_sig}";
-            const targetGain = {target_gain};
+            const srcUrl = "__SRC_URL__";
+            const sig = "__SIG__";
+            const targetGain = __TARGET_GAIN__;
+            const defaultMuted = __DEFAULT_MUTED__;
 
             let isMuted;
-            try {{
+            try {
                 const saved = rootWin.localStorage.getItem(muteKey);
-                isMuted = saved === null ? {default_muted_js} : (saved === "true");
-            }} catch (_) {{
+                isMuted = saved === null ? defaultMuted : (saved === "true");
+            } catch (_) {
                 isMuted = Boolean(rootWin.__bgmManualMute);
-            }}
+            }
             rootWin.__bgmManualMute = isMuted;
-
+    
             let audio = rootWin.__linearExplorerAudio || doc.getElementById(audioId);
-            if (!audio) {{
+            if (!audio) {
                 audio = doc.createElement("audio");
                 audio.id = audioId;
                 audio.loop = true;
@@ -620,18 +620,18 @@ if music_path is not None:
                 audio.setAttribute("webkit-playsinline", "");
                 audio.style.display = "none";
                 doc.body.appendChild(audio);
-            }}
+            }
             rootWin.__linearExplorerAudio = audio;
 
-            if (audio.dataset.sig !== sig) {{
+            if (audio.dataset.sig !== sig) {
                 audio.dataset.sig = sig;
                 audio.src = srcUrl;
                 audio.load();
-            }}
+            }
             audio.volume = targetGain;
             audio.muted = isMuted;
 
-            const syncBtn = () => {{
+            const syncBtn = () => {
                 const btn = doc.getElementById(btnId);
                 if (!btn) return;
                 const isPlaying = !audio.paused && !audio.muted;
@@ -640,53 +640,53 @@ if music_path is not None:
                 btn.title = isOn ? (isPlaying ? "Music ON" : "Tap to Play Music") : "Music OFF";
                 btn.style.background = isOn ? "#2a1c13" : "#faf6f0";
                 btn.style.color = isOn ? "#fffaf4" : "#2a1c13";
-            }};
+            };    
 
-            const tryPlay = () => {{
+            const tryPlay = () => {
                 if (rootWin.__bgmManualMute) return;
                 audio.muted = false;
                 audio.volume = targetGain;
                 const p = audio.play();
-                if (p && typeof p.then === "function") {{
+                if (p && typeof p.then === "function") {
                     p.then(syncBtn).catch(syncBtn);
-                }} else {{
+                } else {
                     syncBtn();
-                }}
-            }};
+                }
+            };
 
-            const existingBtns = doc.querySelectorAll('[id="' + btnId + '"]');
-            existingBtns.forEach((el, idx) => {{
-                if (idx > 0) el.remove();
-            }});
+            const existing = doc.querySelectorAll('[id="' + btnId + '"]');
+            for (let i = 1; i < existing.length; i++) {
+                existing[i].remove();
+            }
 
             let btn = doc.getElementById(btnId);
-            if (!btn) {{
+            if (!btn) {
                 btn = doc.createElement("button");
                 btn.id = btnId;
                 btn.type = "button";
-                btn.addEventListener("click", (e) => {{
+                btn.addEventListener("click", (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    if (rootWin.__bgmManualMute) {{
+                    if (rootWin.__bgmManualMute) {
                         rootWin.__bgmManualMute = false;
-                        try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
+                        try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
                         tryPlay();
-                    }} else if (audio.paused) {{
+                    } else if (audio.paused) {
                         tryPlay();
-                    }} else {{
+                    } else {
                         rootWin.__bgmManualMute = true;
                         audio.pause();
-                        try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
-                    }}
+                        try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
+                    }
                     syncBtn();
-                }});
+                });
                 doc.body.appendChild(btn);
-            }}
-
+            }
+    
             const w = rootWin.innerWidth || window.innerWidth || 1280;
             const isMobile = w <= 768;
             const isTablet = w > 768 && w <= 1180;
-            Object.assign(btn.style, {{
+            Object.assign(btn.style, {
                 position: "fixed",
                 top: isMobile ? "54px" : "12px",
                 bottom: "auto",
@@ -703,54 +703,40 @@ if music_path is not None:
                 alignItems: "center",
                 justifyContent: "center",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
-            }});
-                btn.addEventListener("click", (e) => {{
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (rootWin.__bgmManualMute) {{
-                        rootWin.__bgmManualMute = false;
-                        try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
-                        tryPlay();
-                    }} else if (audio.paused) {{
-                        tryPlay();
-                    }} else {{
-                        rootWin.__bgmManualMute = true;
-                        audio.pause();
-                        try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
-                    }}
-                    syncBtn();
-                }});
-                doc.body.appendChild(btn);
-            }}
+            });
 
-            if (!rootWin.__bgmBound) {{
+            if (!rootWin.__bgmBound) {
                 rootWin.__bgmBound = true;
                 audio.addEventListener("play", syncBtn);
                 audio.addEventListener("pause", syncBtn);
-                audio.addEventListener("timeupdate", () => {{
-                    try {{ rootWin.sessionStorage.setItem(timeKey, String(audio.currentTime || 0)); }} catch (_) {{}}
-                }});
-                const onGesture = (e) => {{
+                audio.addEventListener("timeupdate", () => {
+                    try { rootWin.sessionStorage.setItem(timeKey, String(audio.currentTime || 0)); } catch (_) {}
+                });
+                const onGesture = (e) => {
                     if (e && e.target && e.target.id === btnId) return;
-                    if (!rootWin.__bgmManualMute && audio.paused) {{
+                    if (!rootWin.__bgmManualMute && audio.paused) {
                         tryPlay();
-                    }}
-                }};
-                doc.addEventListener("pointerdown", onGesture, {{ passive: true }});
-                doc.addEventListener("touchend", onGesture, {{ passive: true }});
-                doc.addEventListener("keydown", onGesture, {{ passive: true }});
-            }}
-
+                    }
+                };
+                doc.addEventListener("pointerdown", onGesture, { passive: true });
+                doc.addEventListener("touchend", onGesture, { passive: true });
+                doc.addEventListener("keydown", onGesture, { passive: true });
+            }
+    
             syncBtn();
-            if (!rootWin.__bgmManualMute && audio.paused) {{
+            if (!rootWin.__bgmManualMute && audio.paused) {
                 tryPlay();
-            }}
-        }})();
+            }
+        })();
         </script>
-        """,
-        height=0,
-        width=0,
+    """
+    bgm_html = (
+        bgm_js.replace("__SRC_URL__", audio_url)
+        .replace("__SIG__", src_sig)
+        .replace("__TARGET_GAIN__", str(target_gain))
+        .replace("__DEFAULT_MUTED__", "false" if st.session_state["music_on"] else "true")
     )
+    components.html(bgm_html, height=0, width=0)
 
 if active_page == "Menu":
     st.markdown("### What is Linear Algebra?")
