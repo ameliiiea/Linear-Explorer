@@ -690,7 +690,7 @@ if music_path is not None:
                 position: "fixed",
                 top: isMobile ? "8px" : "10px",
                 bottom: "auto",
-                right: isMobile ? "120px" : (isTablet ? "155px" : "240px"),
+                right: isMobile ? "130px" : (isTablet ? "155px" : "240px"),
                 width: "32px",
                 height: "32px",
                 borderRadius: "999px",
