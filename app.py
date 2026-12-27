@@ -269,52 +269,52 @@ st.markdown(
     f"""
     <style>
     @media (max-width: 900px) {{
-        .block-container {{
-            padding-top: 1rem !important;
-            padding-left: 0.9rem !important;
-            padding-right: 0.9rem !important;
+            .block-container {{
+                padding-top: 1rem !important;
+                padding-left: 0.9rem !important;
+                padding-right: 0.9rem !important;
+            }}
+            .top-bar {{
+                gap: 10px;
+                padding: 8px 2px 12px 2px;
+            }}
+            .brand-text {{
+                font-size: 1.9rem !important;
+            }}
+            .nav-right {{
+                gap: 12px;
+                margin-left: 0;
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+            }}
+            .nav-link {{
+                font-size: 0.95rem !important;
+                white-space: nowrap;
+                flex: 0 0 auto;
+            }}
+            .kpi-value {{
+                font-size: 1.05rem !important;
+            }}
         }}
-        .top-bar {{
-            gap: 10px;
-            padding: 8px 2px 12px 2px;
-        }}
-        .brand-text {{
-            font-size: 1.9rem !important;
-        }}
-        .nav-right {{
-            gap: 12px;
-            margin-left: 0;
-            width: 100%;
-            overflow-x: auto;
-            flex-wrap: nowrap;
-            padding-bottom: 4px;
-            -webkit-overflow-scrolling: touch;
-        }}
-        .nav-link {{
-            font-size: 0.95rem !important;
-            white-space: nowrap;
-            flex: 0 0 auto;
-        }}
-        .kpi-value {{
-            font-size: 1.05rem !important;
-        }}
-    }}
 
-    @media (max-width: 640px) {{
-        .brand-text {{
-            font-size: 1.55rem !important;
+        @media (max-width: 640px) {{
+            .brand-text {{
+                font-size: 1.55rem !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="mission_tab_"]),
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) {{
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) > div {{
+                flex: 1 1 calc(50% - 8px) !important;
+                min-width: calc(50% - 8px) !important;
+                max-width: calc(50% - 8px) !important;
+            }}
         }}
-        [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="mission_tab_"]),
-        [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) {{
-            flex-wrap: wrap !important;
-            gap: 8px !important;
-        }}
-        [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) > div {{
-            flex: 1 1 calc(50% - 8px) !important;
-            min-width: calc(50% - 8px) !important;
-            max-width: calc(50% - 8px) !important;
-        }}
-    }}
         
         {font_face_css}
         {bg_css}
@@ -660,23 +660,24 @@ if music_path is not None:
                 btn.id = btnId;
                 btn.type = "button";
                 const isMobile = rootWin.innerWidth <= 768;
+                const isTablet = rootWin.innerWidth > 768 && rootWin.innerWidth <= 1180;
                 Object.assign(btn.style, {{
                     position: "fixed",
-                    top: isMobile ? "auto" : "12px",
-                    bottom: isMobile ? "16px" : "auto",
-                    right: isMobile ? "16px" : "118px",
-                    width: "36px",
-                    height: "36px",
+                    top: "12px",
+                    bottom: "auto",
+                    right: isMobile ? "64px" : (isTablet ? "160px" : "240px"),
+                    width: "30px",
+                    height: "30px",
                     borderRadius: "999px",
                     border: "1.5px solid rgba(42, 28, 19, 0.35)",
-                    fontSize: "14px",
+                    fontSize: "13px",
                     fontWeight: "700",
                     cursor: "pointer",
                     zIndex: "1000050",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.14)",
                 }});
                 btn.addEventListener("click", (e) => {{
                     e.preventDefault();
