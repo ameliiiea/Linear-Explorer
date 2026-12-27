@@ -654,56 +654,55 @@ if music_path is not None:
                 }}
             }};
 
-            let btn = doc.getElementById(btnId);
-            const topBar = doc.querySelector("header.top-bar");
-            if (!btn) {{
-                btn = doc.createElement("button");
-                btn.id = btnId;
-                btn.type = "button";
-                btn.addEventListener("click", (e) => {{
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (rootWin.__bgmManualMute) {{
-                        rootWin.__bgmManualMute = false;
-                        try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
-                        tryPlay();
-                    }} else if (audio.paused) {{
-                        tryPlay();
-                    }} else {{
-                        rootWin.__bgmManualMute = true;
-                        audio.pause();
-                        try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
-                    }}
-                    syncBtn();
-                }});
-            }}
+            doc.querySelectorAll('[id="' + btnId + '"]').forEach((el, idx) => {
+            if (idx > 0) el.remove();
+        });
 
-            Object.assign(btn.style, {{
-                position: topBar ? "static" : "fixed",
-                top: topBar ? "auto" : "56px",
-                bottom: "auto",
-                right: topBar ? "auto" : "16px",
-                marginLeft: topBar ? "8px" : "0",
-                width: "32px",
-                height: "32px",
-                flex: "0 0 auto",
-                borderRadius: "999px",
-                border: "1.5px solid rgba(42, 28, 19, 0.35)",
-                fontSize: "13px",
-                fontWeight: "700",
-                cursor: "pointer",
-                zIndex: "1000050",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.14)",
+        let btn = doc.getElementById(btnId);
+        if (!btn) {{
+            btn = doc.createElement("button");
+            btn.id = btnId;
+            btn.type = "button";
+            btn.addEventListener("click", (e) => {{
+                e.preventDefault();
+                e.stopPropagation();
+                if (rootWin.__bgmManualMute) {{
+                    rootWin.__bgmManualMute = false;
+                    try {{ rootWin.localStorage.setItem(muteKey, "false"); }} catch (_) {{}}
+                    tryPlay();
+                }} else if (audio.paused) {{
+                    tryPlay();
+                }} else {{
+                    rootWin.__bgmManualMute = true;
+                    audio.pause();
+                    try {{ rootWin.localStorage.setItem(muteKey, "true"); }} catch (_) {{}}
+                }}
+                syncBtn();
             }});
+            doc.body.appendChild(btn);
+        }}
 
-            if (topBar && btn.parentElement !== topBar) {{
-                topBar.appendChild(btn);
-            }} else if (!topBar && btn.parentElement !== doc.body) {{
-                doc.body.appendChild(btn);
-            }}
+        const w = rootWin.innerWidth || window.innerWidth || 1280;
+        const isMobile = w <= 768;
+        const isTablet = w > 768 && w <= 1180;
+        Object.assign(btn.style, {{
+            position: "fixed",
+            top: isMobile ? "54px" : "12px",
+            bottom: "auto",
+            right: isMobile ? "16px" : (isTablet ? "155px" : "240px"),
+            width: "32px",
+            height: "32px",
+            borderRadius: "999px",
+            border: "1.5px solid rgba(42, 28, 19, 0.35)",
+            fontSize: "13px",
+            fontWeight: "700",
+            cursor: "pointer",
+            zIndex: "2147483647",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
+        }});
                 btn.addEventListener("click", (e) => {{
                     e.preventDefault();
                     e.stopPropagation();
