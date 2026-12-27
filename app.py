@@ -654,9 +654,10 @@ if music_path is not None:
                 }}
             }};
 
-            doc.querySelectorAll('[id="' + btnId + '"]').forEach((el, idx) => {
+            const existingBtns = doc.querySelectorAll('[id="' + btnId + '"]');
+            existingBtns.forEach((el, idx) => {{
                 if (idx > 0) el.remove();
-            });
+            }});
 
             let btn = doc.getElementById(btnId);
             if (!btn) {{
