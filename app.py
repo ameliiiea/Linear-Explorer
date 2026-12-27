@@ -654,11 +654,6 @@ if music_path is not None:
                 }}
             }};
 
-            // Bersihkan duplikat lama kalau ada
-            doc.querySelectorAll(`[id="${btnId}"]`).forEach((el, idx) => {
-                if (idx > 0) el.remove();
-            });
-
             let btn = doc.getElementById(btnId);
             const topBar = doc.querySelector("header.top-bar");
             if (!btn) {{
