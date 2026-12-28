@@ -285,11 +285,27 @@ if qp_page in valid_pages:
 active_page = st.session_state["active_page"]
 is_dark_theme = getattr(getattr(st.context, "theme", None), "type", None) == "dark"
 
-btn_light_css = """
+btn_color_css = (
+    """
     [data-testid='stBaseButton-secondary'],
     [data-testid='stBaseButton-secondary'] *,
     [data-testid='stBaseButton-primary'],
     [data-testid='stBaseButton-primary'] *,
+    [data-testid='stFileUploaderDropzone'] button,
+    [data-testid='stFileUploaderDropzone'] button *,
+    .stButton button,
+    .stButton button * {
+        color: #f5efe8 !important;
+    }
+    .stButton button:disabled,
+    .stButton button:disabled * {
+        color: rgba(245, 239, 232, 0.65) !important;
+    }
+    """
+    if is_dark_theme
+    else """
+    [data-testid='stBaseButton-secondary'],
+    [data-testid='stBaseButton-secondary'] *,
     [data-testid='stFileUploaderDropzone'] button,
     [data-testid='stFileUploaderDropzone'] button *,
     .stButton button,
@@ -300,26 +316,8 @@ btn_light_css = """
     .stButton button:disabled * {
         color: rgba(42, 28, 19, 0.5) !important;
     }
-"""
-
-btn_dark_css = """
-    [data-testid='stBaseButton-secondary'],
-    [data-testid='stBaseButton-secondary'] *,
-    [data-testid='stBaseButton-primary'],
-    [data-testid='stBaseButton-primary'] *,
-    [data-testid='stFileUploaderDropzone'] button,
-    [data-testid='stFileUploaderDropzone'] button *,
-    .stButton button,
-    .stButton button * {
-        color: #faf6f0 !important;
-    }
-    .stButton button:disabled,
-    .stButton button:disabled * {
-        color: rgba(250, 246, 240, 0.65) !important;
-    }
-"""
-
-btn_color_css = btn_dark_css if is_dark_theme else btn_light_css
+    """
+)
 st.markdown(
     f"""
     <style>
@@ -899,27 +897,6 @@ elif active_page == "Vector Operations":
         dim = st.radio("Dimension", ["2D", "3D"], horizontal=True, label_visibility="collapsed")
     with t3:
         if st.button("Reset", width="stretch", key="vec_reset"):
-        st.markdown(
-            """
-            <style>
-            div[class*="st-key-vec_reset"] button,
-            div[class*="st-key-vec_reset"] button p,
-            div[class*="st-key-vec_reset"] button span,
-            div[class*="st-key-vec_reset"] button div {
-                color: #2a1c13 !important;
-            }
-            @media (prefers-color-scheme: dark) {
-            div[class*="st-key-vec_reset"] button,
-            div[class*="st-key-vec_reset"] button p,
-            div[class*="st-key-vec_reset"] button span,
-            div[class*="st-key-vec_reset"] button div {
-                color: #faf6f0 !important;
-            }
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
             st.session_state["vec_a"] = (3.0, 4.0)
             st.session_state["vec_b"] = (0.0, 1.0)
             st.session_state["vec_a_3d"] = (3.0, 4.0, 1.0)
