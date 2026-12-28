@@ -24,9 +24,9 @@ USE_CUSTOM_FONT = True
 USE_BODY_FONT = True
 
 TEAM_MEMBERS = [
-    {"name": "Fathia Tsabita Ramadhani", "student_id": "", "photo": "Team1.png"},
-    {"name": "Amelia Ayu Safira", "student_id": "", "photo": "Team2.png"},
-    {"name": "Raffa Baihaqi Azzurri", "student_id": "", "photo": "Team3.png"},
+    {"name": "Fathia Tsabita Ramadhani", "student_id": "004202500111", "photo": "Team1.png"},
+    {"name": "Amelia Ayu Safira", "student_id": "004202500112", "photo": "Team2.png"},
+    {"name": "Raffa Baihaqi Azzurri", "student_id": "004202500044", "photo": "Team3.png"},
 ]
 
 
@@ -467,6 +467,15 @@ st.markdown(
             display: block;
         }}
 
+        [data-testid='stFileUploader'] > label {{
+            width: 100% !important;
+            text-align: center !important;
+            justify-content: center !important;
+        }}
+        [data-testid='stFileUploader'] > label > div {{
+            width: 100% !important;
+            text-align: center !important;
+        }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
             font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif !important;
@@ -554,6 +563,14 @@ st.markdown(
         [data-testid='stExpander'] .katex * {{
             color: #2a1c13 !important;
         }}
+        [data-testid='stExpander'] [data-testid='stLatex'],
+        [data-testid='stExpander'] [data-testid='stLatex'] > div,
+        [data-testid='stExpander'] .katex-display,
+        [data-testid='stExpander'] .katex-display > .katex {{
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }}
 
         [data-testid='stMetricValue'], [data-testid='stMetricLabel'] {{
             color: #2a1c13 !important;
@@ -570,10 +587,10 @@ st.markdown(
             margin-top: 8px;
         }}
         .step-calc-box {{
-            background: #faf6f0;
-            border: 1.5px solid rgba(42, 28, 19, 0.18);
-            border-radius: 12px;
-            padding: 12px 14px;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
             color: #2a1c13;
         }}
         .vec-legend {{
@@ -668,14 +685,26 @@ if music_path is not None:
 
     bgm_js = """
         <script>
-    (    function() {
-            let rootWin = window.parent;
+        (function() {
+            let rootWin = window;
             try {
                 if (window.top && window.top.document && window.top !== window) {
+                    const testNode = window.top.document.createElement("span");
+                    window.top.document.body.appendChild(testNode);
+                    testNode.remove();
                     rootWin = window.top;
                 }
             } catch (_) {
-            rootWin = window.parent;
+                try {
+                    if (window.parent && window.parent.document && window.parent !== window) {
+                        const testNode = window.parent.document.createElement("span");
+                        window.parent.document.body.appendChild(testNode);
+                        testNode.remove();
+                        rootWin = window.parent;
+                    }
+                } catch (_) {
+                    rootWin = window;
+                }
             }
             const doc = rootWin.document;
 
@@ -748,6 +777,23 @@ if music_path is not None:
                 }
             };
 
+            const toggleHandler = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (rootWin.__bgmManualMute) {
+                    rootWin.__bgmManualMute = false;
+                    try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
+                    tryPlay();
+                } else if (audio.paused) {
+                    tryPlay();
+                } else {
+                    rootWin.__bgmManualMute = true;
+                    audio.pause();
+                    try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
+                }
+                syncBtn();
+            };
+
             const existing = doc.querySelectorAll('[id="' + btnId + '"]');
             for (let i = 1; i < existing.length; i++) {
                 existing[i].remove();
@@ -758,23 +804,12 @@ if music_path is not None:
                 btn = doc.createElement("button");
                 btn.id = btnId;
                 btn.type = "button";
-                btn.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (rootWin.__bgmManualMute) {
-                        rootWin.__bgmManualMute = false;
-                        try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
-                        tryPlay();
-                    } else if (audio.paused) {
-                        tryPlay();
-                    } else {
-                        rootWin.__bgmManualMute = true;
-                        audio.pause();
-                        try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
-                    }
-                    syncBtn();
-                });
                 doc.body.appendChild(btn);
+            }
+            if (btn.dataset.bgmBound !== "1") {
+                btn.dataset.bgmBound = "1";
+                btn.addEventListener("click", toggleHandler, true);
+                btn.addEventListener("pointerdown", (e) => { e.stopPropagation(); }, true);
             }
 
             const w = rootWin.innerWidth || window.innerWidth || 1280;
@@ -792,6 +827,7 @@ if music_path is not None:
                 fontSize: "13px",
                 fontWeight: "700",
                 cursor: "pointer",
+                pointerEvents: "auto",
                 zIndex: "2147483647",
                 display: "flex",
                 alignItems: "center",
@@ -1180,7 +1216,6 @@ elif active_page == "Vector Operations":
         r_col = vec_col_latex(result, is_3d) if result is not None else ""
         c_col = vec_col_latex(cross_ab, True)
 
-        st.markdown("<div class='step-calc-box'>", unsafe_allow_html=True)
         if op.startswith("Vector Addition"):
             st.latex(rf"\color{{#2a1c13}}{{A + B = {a_col} + {b_col} = {r_col}}}")
         elif op.startswith("Vector Subtraction"):
@@ -1202,7 +1237,6 @@ elif active_page == "Vector Operations":
             st.latex(
                 rf"\color{{#2a1c13}}{{\text{{proj}}_B(A) = \frac{{{a_col} \cdot {b_col}}}{{{b_col} \cdot {b_col}}}\,{b_col} = {r_col}}}"
             )
-        st.markdown("</div>", unsafe_allow_html=True)
 
 elif active_page == "Geometric Transformations":
     uploaded = st.file_uploader("Upload image (PNG/JPG)", type=["png", "jpg", "jpeg"])
