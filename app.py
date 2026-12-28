@@ -268,7 +268,7 @@ dark_btn_css = (
 st.markdown(
     f"""
     <style>
-    @media (max-width: 900px)
+    @media (max-width: 900px) {{
             .block-container {{
                 padding-top: 1rem !important;
                 padding-left: 0.9rem !important;
@@ -314,6 +314,7 @@ st.markdown(
                 max-width: calc(50% - 8px) !important;
             }}
         }}
+        
         {font_face_css}
         {bg_css}
         {font_apply_css}
