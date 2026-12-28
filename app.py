@@ -627,6 +627,12 @@ if music_path is not None:
                 audio.dataset.sig = sig;
                 audio.src = srcUrl;
                 audio.load();
+                try {
+                    const savedTime = parseFloat(rootWin.sessionStorage.getItem(timeKey) || "0");
+                    if (Number.isFinite(savedTime) && savedTime > 0) {
+                        audio.currentTime = savedTime;
+                    }
+                } catch (_) {}
             }
             audio.volume = targetGain;
             audio.muted = isMuted;
@@ -685,14 +691,14 @@ if music_path is not None:
     
             const w = rootWin.innerWidth || window.innerWidth || 1280;
             const isMobile = w <= 768;
-            const isTablet = w > 768 && w <= 1180;
+            const isTablet = w > 768 && w <= 1024;
             Object.assign(btn.style, {
                 position: "fixed",
-                top: isMobile ? "18px" : "18px",
+                top: isMobile ? "14px" : "12px",
                 bottom: "auto",
-                right: isMobile ? "55px" : (isTablet ? "55px" : "55px"),
-                width: "24px",
-                height: "24px",
+                right: isMobile ? "56px" : (isTablet ? "150px" : "245px"),
+                width: "26px",
+                height: "26px",
                 borderRadius: "999px",
                 border: "1.5px solid rgba(42, 28, 19, 0.35)",
                 fontSize: "13px",
@@ -790,20 +796,30 @@ elif active_page == "Vector Operations":
             st.session_state["in_bx"], st.session_state["in_by"] = 0.0, 1.0
             st.rerun()
     with t4:
+        st.session_state.setdefault("last_preset", "Presets")
         preset = st.selectbox(
             "Presets",
             ["Presets", "Orthogonal", "Unit Basis", "Opposite"],
             label_visibility="collapsed",
         )
-        if preset == "Orthogonal":
-            st.session_state["in_ax"], st.session_state["in_ay"] = 3.0, 0.0
-            st.session_state["in_bx"], st.session_state["in_by"] = 0.0, 4.0
-        elif preset == "Unit Basis":
-            st.session_state["in_ax"], st.session_state["in_ay"] = 1.0, 0.0
-            st.session_state["in_bx"], st.session_state["in_by"] = 0.0, 1.0
-        elif preset == "Opposite":
-            st.session_state["in_ax"], st.session_state["in_ay"] = 3.0, 2.0
-            st.session_state["in_bx"], st.session_state["in_by"] = -3.0, -2.0
+        if preset != st.session_state["last_preset"]:
+            st.session_state["last_preset"] = preset
+            if preset == "Orthogonal":
+                st.session_state["in_ax"], st.session_state["in_ay"] = 3.0, 0.0
+                st.session_state["in_bx"], st.session_state["in_by"] = 0.0, 4.0
+                st.session_state["vec_a"] = (3.0, 0.0)
+                st.session_state["vec_b"] = (0.0, 4.0)
+            elif preset == "Unit Basis":
+                st.session_state["in_ax"], st.session_state["in_ay"] = 1.0, 0.0
+                st.session_state["in_bx"], st.session_state["in_by"] = 0.0, 1.0
+                st.session_state["vec_a"] = (1.0, 0.0)
+                st.session_state["vec_b"] = (0.0, 1.0)
+            elif preset == "Opposite":
+                st.session_state["in_ax"], st.session_state["in_ay"] = 3.0, 2.0
+                st.session_state["in_bx"], st.session_state["in_by"] = -3.0, -2.0
+                st.session_state["vec_a"] = (3.0, 2.0)
+                st.session_state["vec_b"] = (-3.0, -2.0)
+            st.rerun()
 
     is_3d = (dim == "3D") or ("Cross" in op)
     c1, c2 = st.columns([1.15, 1.35], gap="large")
@@ -1195,25 +1211,6 @@ elif active_page == "Mini Missions":
                     ok = False
             elif mode == "reflect":
                 ok = s in {"reflect", "reflection", "mirror", "flip"}
-
-        ax, ay = st.session_state["vec_a"]
-        bx, by = st.session_state["vec_b"]
-        (a, b), (c, d) = st.session_state["mat_2x2"]
-        det_m = a * d - b * c
-        if active_idx == 0:
-            ok = ok or (abs(ax - 3.0) < 0.08 and abs(ay - 4.0) < 0.08)
-        elif active_idx == 1:
-            ok = ok or (
-                abs(ax - 2.0) < 0.08
-                and abs(ay - 3.0) < 0.08
-                and abs(bx - 3.0) < 0.08
-                and abs(by + 2.0) < 0.08
-                and abs(ax * bx + ay * by) < 0.08
-            )
-        elif active_idx == 2:
-            ok = ok or abs(det_m - 4.0) < 0.08
-        elif active_idx == 3:
-            ok = ok or (det_m < -0.5 and abs(abs(det_m) - 1.0) < 0.15)
 
         if ok:
             completed.add(active_idx)
