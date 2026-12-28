@@ -468,9 +468,11 @@ st.markdown(
         }}
 
         [data-testid='stFileUploader'] > label {{
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
             width: 100% !important;
             text-align: center !important;
-            justify-content: center !important;
         }}
         [data-testid='stFileUploader'] > label > div {{
             width: 100% !important;
@@ -590,6 +592,7 @@ st.markdown(
             background: transparent !important;
             border: none !important;
             border-radius: 0 !important;
+            box-shadow: none !important;
             padding: 0 !important;
             color: #2a1c13;
         }}
