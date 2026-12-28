@@ -268,7 +268,7 @@ dark_btn_css = (
 st.markdown(
     f"""
     <style>
-    @media (max-width: 900px) {{
+    {{
             .block-container {{
                 padding-top: 1rem !important;
                 padding-left: 0.9rem !important;
@@ -533,6 +533,12 @@ st.markdown(
             opacity: 0.75;
             margin-top: 2px;
         }}
+    
+    @media (max-width: 900px) {{
+        }}
+    @media (max-width: 640px) {{
+        }}
+    }}
     </style>
     """,
     unsafe_allow_html=True,
