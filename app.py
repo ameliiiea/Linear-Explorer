@@ -295,17 +295,19 @@ btn_color_css = (
     [data-testid='stFileUploaderDropzone'] button *,
     .stButton button,
     .stButton button * {
-        color: #f5efe8 !important;
+        color: #faf6f0 !important;
     }
     .stButton button:disabled,
     .stButton button:disabled * {
-        color: rgba(245, 239, 232, 0.65) !important;
+        color: rgba(250, 246, 240, 0.65) !important;
     }
     """
     if is_dark_theme
     else """
     [data-testid='stBaseButton-secondary'],
     [data-testid='stBaseButton-secondary'] *,
+    [data-testid='stBaseButton-primary'],
+    [data-testid='stBaseButton-primary'] *,
     [data-testid='stFileUploaderDropzone'] button,
     [data-testid='stFileUploaderDropzone'] button *,
     .stButton button,
