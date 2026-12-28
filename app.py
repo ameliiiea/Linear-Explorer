@@ -285,25 +285,7 @@ if qp_page in valid_pages:
 active_page = st.session_state["active_page"]
 is_dark_theme = getattr(getattr(st.context, "theme", None), "type", None) == "dark"
 
-btn_color_css = (
-    """
-    [data-testid='stBaseButton-secondary'],
-    [data-testid='stBaseButton-secondary'] *,
-    [data-testid='stBaseButton-primary'],
-    [data-testid='stBaseButton-primary'] *,
-    [data-testid='stFileUploaderDropzone'] button,
-    [data-testid='stFileUploaderDropzone'] button *,
-    .stButton button,
-    .stButton button * {
-        color: #faf6f0 !important;
-    }
-    .stButton button:disabled,
-    .stButton button:disabled * {
-        color: rgba(250, 246, 240, 0.65) !important;
-    }
-    """
-    if is_dark_theme
-    else """
+btn_light_css = """
     [data-testid='stBaseButton-secondary'],
     [data-testid='stBaseButton-secondary'] *,
     [data-testid='stBaseButton-primary'],
@@ -318,8 +300,26 @@ btn_color_css = (
     .stButton button:disabled * {
         color: rgba(42, 28, 19, 0.5) !important;
     }
-    """
-)
+"""
+
+btn_dark_css = """
+    [data-testid='stBaseButton-secondary'],
+    [data-testid='stBaseButton-secondary'] *,
+    [data-testid='stBaseButton-primary'],
+    [data-testid='stBaseButton-primary'] *,
+    [data-testid='stFileUploaderDropzone'] button,
+    [data-testid='stFileUploaderDropzone'] button *,
+    .stButton button,
+    .stButton button * {
+        color: #faf6f0 !important;
+    }
+    .stButton button:disabled,
+    .stButton button:disabled * {
+        color: rgba(250, 246, 240, 0.65) !important;
+    }
+"""
+
+btn_color_css = btn_dark_css if is_dark_theme else btn_light_css
 st.markdown(
     f"""
     <style>
