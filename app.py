@@ -466,7 +466,10 @@ st.markdown(
             border-radius: 14px;
             display: block;
         }}
-
+        [data-testid='stFileUploaderDropzone'] {{
+            padding-left: 20px !important;   /* jarak teks/isi dari kiri kotak */
+            padding-right: 20px !important;  /* jarak teks/isi dari kanan kotak */
+        }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
             font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif !important;
@@ -556,6 +559,11 @@ st.markdown(
         [data-testid='stExpander'] .katex * {{
             color: #2a1c13 !important;
         }}
+        [data-testid='stExpander'] summary {{
+            background: rgba(255, 255, 255, 0.35) !important;
+            color: #2a1c13 !important;
+            border-radius: 14px 14px 0 0 !important;
+        }}
         [data-testid='stExpander'] details > div:last-child,
         [data-testid='stExpander'] [data-testid='stExpanderDetails'],
         [data-testid='stExpander'] [data-testid='stExpanderDetails'] > div,
@@ -567,6 +575,7 @@ st.markdown(
             background-color: transparent !important;
             border: none !important;
             box-shadow: none !important;
+            color: #2a1c13 !important;
         }}
 
         [data-testid='stMetricValue'], [data-testid='stMetricLabel'] {{
@@ -1067,13 +1076,29 @@ elif active_page == "Vector Operations":
                     height=440,
                     margin=dict(l=0, r=0, b=0, t=20),
                     paper_bgcolor="#ffffff",
+                    font=dict(color="#2a1c13"),
                     scene=dict(
-                        xaxis=dict(range=[-lim, lim], showgrid=show_grid, title="X"),
-                        yaxis=dict(range=[-lim, lim], showgrid=show_grid, title="Y"),
-                        zaxis=dict(range=[-lim, lim], showgrid=show_grid, title="Z"),
+                        xaxis=dict(
+                            range=[-lim, lim],
+                            showgrid=show_grid,
+                            title=dict(text="X", font=dict(color="#2a1c13")),
+                            tickfont=dict(color="#2a1c13"),
+                        ),
+                        yaxis=dict(
+                            range=[-lim, lim],
+                            showgrid=show_grid,
+                            title=dict(text="Y", font=dict(color="#2a1c13")),
+                            tickfont=dict(color="#2a1c13"),
+                        ),
+                        zaxis=dict(
+                            range=[-lim, lim],
+                            showgrid=show_grid,
+                            title=dict(text="Z", font=dict(color="#2a1c13")),
+                            tickfont=dict(color="#2a1c13"),
+                        ),
                         aspectmode="cube",
                     ),
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, font=dict(color="#2a1c13")),
                 )
                 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": True, "scrollZoom": True})
 
@@ -1147,6 +1172,7 @@ elif active_page == "Vector Operations":
                     margin=dict(l=20, r=20, b=20, t=20),
                     paper_bgcolor="#ffffff",
                     plot_bgcolor="#ffffff",
+                    font=dict(color="#2a1c13"),
                     dragmode="pan",
                     xaxis=dict(
                         range=[-lim, lim],
@@ -1155,6 +1181,8 @@ elif active_page == "Vector Operations":
                         zeroline=True,
                         zerolinecolor="#a8a29e",
                         zerolinewidth=1.5,
+                        tickfont=dict(color="#2a1c13"),
+                        title=dict(font=dict(color="#2a1c13")),
                     ),
                     yaxis=dict(
                         range=[-lim, lim],
@@ -1163,10 +1191,12 @@ elif active_page == "Vector Operations":
                         zeroline=True,
                         zerolinecolor="#a8a29e",
                         zerolinewidth=1.5,
+                        tickfont=dict(color="#2a1c13"),
+                        title=dict(font=dict(color="#2a1c13")),
                         scaleanchor="x",
                         scaleratio=1,
                     ),
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, font=dict(color="#2a1c13")),
                 )
                 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": True, "scrollZoom": True})
 
