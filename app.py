@@ -160,16 +160,28 @@ def vec_col_latex(vec, is_3d: bool) -> str:
     )
 
 
-def vec_col_html(vec, is_3d: bool) -> str:
+def vec_col_html(vec, is_3d: bool, stroke_color: str = "#2a1c13") -> str:
     rows = [f"{vec[0]:.2f}", f"{vec[1]:.2f}"]
     if is_3d:
         rows.append(f"{vec[2]:.2f}")
-    rows_html = "".join(f"<div>{r}</div>" for r in rows)
+    rows_html = "".join(f"<div style='padding:1px 0;'>{r}</div>" for r in rows)
+    h = 56 if is_3d else 40
+    bracket_l = (
+        f"<svg width='10' height='{h}' viewBox='0 0 10 {h}' style='flex:0 0 10px;'>"
+        f"<path d='M9 2 H2 V{h-2} H9' fill='none' stroke='{stroke_color}' stroke-width='2.4' stroke-linecap='square'/>"
+        f"</svg>"
+    )
+    bracket_r = (
+        f"<svg width='10' height='{h}' viewBox='0 0 10 {h}' style='flex:0 0 10px;'>"
+        f"<path d='M1 2 H8 V{h-2} H1' fill='none' stroke='{stroke_color}' stroke-width='2.4' stroke-linecap='square'/>"
+        f"</svg>"
+    )
     return (
         "<span style='display:inline-flex;align-items:center;vertical-align:middle;"
-        "border-left:2px solid #2a1c13;border-right:2px solid #2a1c13;"
-        "border-radius:4px;padding:1px 6px;margin:0 4px;line-height:1.15;'>"
-        f"<span style='display:inline-flex;flex-direction:column;text-align:right;'>{rows_html}</span>"
+        "margin:0 5px;gap:4px;font-weight:800;line-height:1.15;'>"
+        f"{bracket_l}"
+        f"<span style='display:inline-flex;flex-direction:column;text-align:right;padding:0 2px;'>{rows_html}</span>"
+        f"{bracket_r}"
         "</span>"
     )
 
@@ -943,7 +955,7 @@ elif active_page == "Vector Operations":
             f"""
             <div class='vec-legend'>
                 <span class='vec-legend-item'><span class='vec-swatch' style='background:#111111;'></span>Vector A</span>
-                <span class='vec-legend-item'><span class='vec-swatch' style='background:#6b5344;border:1.5px solid #2a1c13;'></span>Vector B</span>
+                <span class='vec-legend-item'><span class='vec-swatch' style='background:#ffffff;border:1.5px solid #2a1c13;'></span>Vector B</span>
                 {result_legend}
             </div>
             """,
@@ -965,49 +977,45 @@ elif active_page == "Vector Operations":
 
             if is_3d:
                 fig = go.Figure()
-                fig.add_trace(
-                    go.Scatter3d(
-                        x=[0, A[0]],
-                        y=[0, A[1]],
-                        z=[0, A[2]],
-                        mode="lines+markers+text",
-                        name="Vector A",
-                        line=dict(color="#111111", width=6),
-                        marker=dict(size=4, color="#111111"),
-                        text=["", vec_plot_label("A", A, True) if show_vals else ""],
-                        textposition="top center",
-                        hovertemplate="A: (%{x:.2f}, %{y:.2f}, %{z:.2f})<extra></extra>",
-                    )
-                )
-                fig.add_trace(
-                    go.Scatter3d(
-                        x=[0, B[0]],
-                        y=[0, B[1]],
-                        z=[0, B[2]],
-                        mode="lines+markers+text",
-                        name="Vector B",
-                        line=dict(color="#6b5344", width=6),
-                        marker=dict(size=4, color="#6b5344"),
-                        text=["", vec_plot_label("B", B, True) if show_vals else ""],
-                        textposition="top center",
-                        hovertemplate="B: (%{x:.2f}, %{y:.2f}, %{z:.2f})<extra></extra>",
-                    )
-                )
-                if result is not None:
+
+                def add_vec_3d(vec, name, color, edge_color=None, width=6):
+                    if edge_color:
+                        fig.add_trace(
+                            go.Scatter3d(
+                                x=[0, vec[0]],
+                                y=[0, vec[1]],
+                                z=[0, vec[2]],
+                                mode="lines",
+                                name=name,
+                                line=dict(color=edge_color, width=width + 4),
+                                showlegend=False,
+                                hoverinfo="skip",
+                            )
+                        )
                     fig.add_trace(
                         go.Scatter3d(
-                            x=[0, result[0]],
-                            y=[0, result[1]],
-                            z=[0, result[2]],
+                            x=[0, vec[0]],
+                            y=[0, vec[1]],
+                            z=[0, vec[2]],
                             mode="lines+markers+text",
-                            name=label,
-                            line=dict(color="#0284c7", width=7),
-                            marker=dict(size=5, color="#0284c7"),
-                            text=["", vec_plot_label(label, result, True) if show_vals else ""],
+                            name=name,
+                            line=dict(color=color, width=width),
+                            marker=dict(
+                                size=4,
+                                color=color,
+                                line=dict(color=edge_color or color, width=1.8 if edge_color else 0),
+                            ),
+                            text=["", vec_plot_label(name, vec, True) if show_vals else ""],
                             textposition="top center",
-                            hovertemplate=f"{label}: (%{{x:.2f}}, %{{y:.2f}}, %{{z:.2f}})<extra></extra>",
+                            hovertemplate=f"{name}: (%{{x:.2f}}, %{{y:.2f}}, %{{z:.2f}})<extra></extra>",
                         )
                     )
+
+                add_vec_3d(A, "Vector A", "#111111", width=6)
+                add_vec_3d(B, "Vector B", "#ffffff", edge_color="#2a1c13", width=5)
+                if result is not None:
+                    add_vec_3d(result, label, "#0284c7", width=7)
+
                 stack = [A, B] + ([result] if result is not None else [])
                 lim = max(4.0, float(np.max(np.abs(np.vstack(stack)))) + 1.0)
                 fig.update_layout(
@@ -1039,19 +1047,35 @@ elif active_page == "Vector Operations":
                         )
                     )
 
-                def add_vec_2d(vec, name, color):
+                def add_vec_2d(vec, name, color, edge_color=None, width=3.5):
+                    if edge_color:
+                        fig.add_trace(
+                            go.Scatter(
+                                x=[0, vec[0]],
+                                y=[0, vec[1]],
+                                mode="lines",
+                                name=name,
+                                line=dict(color=edge_color, width=width + 3),
+                                showlegend=False,
+                                hoverinfo="skip",
+                            )
+                        )
+                    marker_cfg = dict(size=[4, 8], color=color)
+                    if edge_color:
+                        marker_cfg["line"] = dict(color=edge_color, width=2)
                     fig.add_trace(
                         go.Scatter(
                             x=[0, vec[0]],
                             y=[0, vec[1]],
                             mode="lines+markers",
                             name=name,
-                            line=dict(color=color, width=3.5),
-                            marker=dict(size=[4, 8], color=color),
+                            line=dict(color=color, width=width),
+                            marker=marker_cfg,
                             hovertemplate=f"{name}: (%{{x:.2f}}, %{{y:.2f}})<extra></extra>",
                         )
                     )
                     if show_vals:
+                        txt_color = edge_color or color
                         fig.add_annotation(
                             x=vec[0],
                             y=vec[1],
@@ -1060,16 +1084,16 @@ elif active_page == "Vector Operations":
                             arrowhead=3,
                             arrowsize=1.2,
                             arrowwidth=2,
-                            arrowcolor=color,
+                            arrowcolor=txt_color,
                             ax=0,
                             ay=-26,
-                            font=dict(color=color, size=11),
+                            font=dict(color=txt_color, size=11),
                         )
 
-                add_vec_2d(A, "A", "#111111")
-                add_vec_2d(B, "B", "#6b5344")
+                add_vec_2d(A, "A", "#111111", width=3.5)
+                add_vec_2d(B, "B", "#ffffff", edge_color="#2a1c13", width=3.5)
                 if result is not None:
-                    add_vec_2d(result, label, "#0284c7")
+                    add_vec_2d(result, label, "#0284c7", width=4)
 
                 stack = [A[:2], B[:2]] + ([result[:2]] if result is not None else [])
                 lim = max(5.0, float(np.max(np.abs(np.vstack(stack)))) + 1.5)
