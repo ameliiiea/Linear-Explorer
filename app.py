@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image, ImageOps
+import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -23,9 +24,9 @@ USE_CUSTOM_FONT = True
 USE_BODY_FONT = True
 
 TEAM_MEMBERS = [
-    {"name": "Fathia Tsabita Ramadhani", "photo": "Team1.png"},
-    {"name": "Amelia Ayu Safira", "photo": "Team2.png"},
-    {"name": "Raffa Baihaqi Azzurri", "photo": "Team3.png"},
+    {"name": "Fathia Tsabita Ramadhani", "student_id": "", "photo": "Team1.png"},
+    {"name": "Amelia Ayu Safira", "student_id": "", "photo": "Team2.png"},
+    {"name": "Raffa Baihaqi Azzurri", "student_id": "", "photo": "Team3.png"},
 ]
 
 
@@ -143,6 +144,34 @@ def fallback_avatar(index: int) -> Image.Image:
     arr[:, :] = bg
     arr[mask] = fg
     return Image.fromarray(arr)
+
+
+def vec_col_latex(vec, is_3d: bool) -> str:
+    if is_3d:
+        return (
+            r"\begin{bmatrix} "
+            f"{vec[0]:.2f} \\\\ {vec[1]:.2f} \\\\ {vec[2]:.2f}"
+            r" \end{bmatrix}"
+        )
+    return (
+        r"\begin{bmatrix} "
+        f"{vec[0]:.2f} \\\\ {vec[1]:.2f}"
+        r" \end{bmatrix}"
+    )
+
+
+def vec_col_html(vec, is_3d: bool) -> str:
+    rows = [f"{vec[0]:.2f}", f"{vec[1]:.2f}"]
+    if is_3d:
+        rows.append(f"{vec[2]:.2f}")
+    rows_html = "".join(f"<div>{r}</div>" for r in rows)
+    return (
+        "<span style='display:inline-flex;align-items:center;vertical-align:middle;"
+        "border-left:2px solid #2a1c13;border-right:2px solid #2a1c13;"
+        "border-radius:4px;padding:1px 6px;margin:0 4px;line-height:1.15;'>"
+        f"<span style='display:inline-flex;flex-direction:column;text-align:right;'>{rows_html}</span>"
+        "</span>"
+    )
 
 
 display_font_path = find_font_file(FONT_FILE, USE_CUSTOM_FONT)
@@ -314,7 +343,7 @@ st.markdown(
                 max-width: calc(50% - 8px) !important;
             }}
         }}
-        
+
         {font_face_css}
         {bg_css}
         {font_apply_css}
@@ -387,10 +416,22 @@ st.markdown(
             border: 1.5px solid rgba(42, 28, 19, 0.22);
             border-radius: 999px;
             padding: 7px 18px;
-            margin-bottom: 14px;
+            margin-bottom: 8px;
             font-size: 1rem;
             font-weight: 800;
             color: #2a1c13;
+        }}
+        .team-id-badge {{
+            display: inline-block;
+            background: #f5ede3;
+            border: 1px dashed rgba(42, 28, 19, 0.35);
+            border-radius: 999px;
+            padding: 4px 14px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #2a1c13;
+            letter-spacing: 0.03em;
         }}
         .team-photo {{
             width: 100%;
@@ -454,14 +495,15 @@ st.markdown(
             background: #2a1c13;
             color: #fffaf4;
             border-radius: 14px;
-            padding: 14px;
+            padding: 14px 18px;
         }}
         .matrix-grid {{
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            text-align: right;
-            font-size: 0.9rem;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            text-align: center;
+            font-size: 0.92rem;
+            font-variant-numeric: tabular-nums;
         }}
         .matrix-meta {{
             display: flex;
@@ -470,6 +512,10 @@ st.markdown(
             padding-top: 8px;
             border-top: 1px solid rgba(255, 250, 244, 0.2);
             font-size: 0.78rem;
+        }}
+
+        [data-testid='stExpander'] {{
+            margin-top: 18px !important;
         }}
 
         [data-testid='stMetricValue'], [data-testid='stMetricLabel'] {{
@@ -607,7 +653,7 @@ if music_path is not None:
                 isMuted = Boolean(rootWin.__bgmManualMute);
             }
             rootWin.__bgmManualMute = isMuted;
-    
+
             let audio = rootWin.__linearExplorerAudio || doc.getElementById(audioId);
             if (!audio) {
                 audio = doc.createElement("audio");
@@ -645,7 +691,7 @@ if music_path is not None:
                 btn.title = isOn ? (isPlaying ? "Music ON" : "Tap to Play Music") : "Music OFF";
                 btn.style.background = isOn ? "#2a1c13" : "#faf6f0";
                 btn.style.color = isOn ? "#fffaf4" : "#2a1c13";
-            };    
+            };
 
             const tryPlay = () => {
                 if (rootWin.__bgmManualMute) return;
@@ -687,7 +733,7 @@ if music_path is not None:
                 });
                 doc.body.appendChild(btn);
             }
-    
+
             const w = rootWin.innerWidth || window.innerWidth || 1280;
             const isMobile = w <= 768;
             const isTablet = w > 768 && w <= 1180;
@@ -727,7 +773,7 @@ if music_path is not None:
                 doc.addEventListener("touchend", onGesture, { passive: true });
                 doc.addEventListener("keydown", onGesture, { passive: true });
             }
-    
+
             syncBtn();
             if (!rootWin.__bgmManualMute && audio.paused) {
                 tryPlay();
@@ -880,17 +926,16 @@ elif active_page == "Vector Operations":
             result, label = proj_ab, "proj_B(A)"
 
         if result is not None:
-            res_txt = (
-                f"[{result[0]:.2f}, {result[1]:.2f}, {result[2]:.2f}]"
-                if is_3d
-                else f"[{result[0]:.2f}, {result[1]:.2f}]"
+            st.markdown(
+                f"<div class='vec-result-box' style='display:flex;align-items:center;gap:6px;'>"
+                f"<span>Result: {label} =</span>{vec_col_html(result, is_3d)}</div>",
+                unsafe_allow_html=True,
             )
-            st.markdown(f"<div class='vec-result-box'>Result: {label} = {res_txt}</div>", unsafe_allow_html=True)
         else:
             st.markdown(f"<div class='vec-result-box'>Scalar output: {dot_ab:.2f}</div>", unsafe_allow_html=True)
 
         result_legend = (
-            f"<span class='vec-legend-item'><span class='vec-swatch' style='background:#38bdf8;border:1px solid #0284c7;'></span>{label}</span>"
+            f"<span class='vec-legend-item'><span class='vec-swatch' style='background:#0284c7;border:1px solid #0284c7;'></span>{label}</span>"
             if result is not None
             else ""
         )
@@ -898,7 +943,7 @@ elif active_page == "Vector Operations":
             f"""
             <div class='vec-legend'>
                 <span class='vec-legend-item'><span class='vec-swatch' style='background:#111111;'></span>Vector A</span>
-                <span class='vec-legend-item'><span class='vec-swatch' style='background:#ffffff;border:1.5px solid #2a1c13;'></span>Vector B</span>
+                <span class='vec-legend-item'><span class='vec-swatch' style='background:#6b5344;border:1.5px solid #2a1c13;'></span>Vector B</span>
                 {result_legend}
             </div>
             """,
@@ -913,73 +958,150 @@ elif active_page == "Vector Operations":
             show_para = vh3.checkbox("Parallelogram", value=op.startswith("Vector Addition"))
             show_vals = vh4.checkbox("Values", value=True)
 
-            col_a = "#111111"
-            col_b = "#ffffff"
-            col_r = "#38bdf8"
+            def vec_plot_label(name, vec, is_3d_mode):
+                if is_3d_mode:
+                    return f"{name}<br>|{vec[0]:.1f}|<br>|{vec[1]:.1f}|<br>|{vec[2]:.1f}|"
+                return f"{name}<br>|{vec[0]:.1f}|<br>|{vec[1]:.1f}|"
 
-            with plt.rc_context(
-                {
-                    "text.color": "#2a1c13",
-                    "axes.labelcolor": "#2a1c13",
-                    "xtick.color": "#2a1c13",
-                    "ytick.color": "#2a1c13",
-                }
-            ):
-                if is_3d:
-                    fig = plt.figure(figsize=(6.8, 4.6), facecolor="#ffffff")
-                    ax_p = fig.add_subplot(111, projection="3d", facecolor="#ffffff")
-                    ax_p.quiver(0, 0, 0, A[0], A[1], A[2], color=col_a, linewidth=2.0)
-                    ax_p.quiver(0, 0, 0, B[0], B[1], B[2], color=col_b, edgecolor="#2a1c13", linewidth=1.6)
-                    if result is not None:
-                        ax_p.quiver(0, 0, 0, result[0], result[1], result[2], color=col_r, linewidth=2.2)
-                    stack = [A, B] + ([result] if result is not None else [])
-                    lim = max(4.0, float(np.max(np.abs(np.vstack(stack)))) + 1.0)
-                    ax_p.set_xlim(-lim, lim)
-                    ax_p.set_ylim(-lim, lim)
-                    ax_p.set_zlim(-lim, lim)
-                    ax_p.grid(show_grid)
-                else:
-                    fig, ax_p = plt.subplots(figsize=(6.8, 4.6), facecolor="#ffffff")
-                    ax_p.set_facecolor("#ffffff")
-                    ax_p.axhline(0, color="#a8a29e", lw=1.2)
-                    ax_p.axvline(0, color="#a8a29e", lw=1.2)
-                    if show_grid:
-                        ax_p.grid(True, color="#e7e5e4", ls="--")
-
-                    if show_para and op.startswith("Vector Addition"):
-                        ax_p.plot([A[0], A[0] + B[0]], [A[1], A[1] + B[1]], ls="--", color="#2a1c13", alpha=0.55)
-                        ax_p.plot([B[0], A[0] + B[0]], [B[1], A[1] + B[1]], ls="--", color="#111111", alpha=0.55)
-
-                    ax_p.quiver(0, 0, A[0], A[1], angles="xy", scale_units="xy", scale=1, color=col_a, width=0.012, zorder=3)
-                    ax_p.quiver(
-                        0, 0, B[0], B[1],
-                        angles="xy", scale_units="xy", scale=1,
-                        facecolor=col_b, edgecolor="#2a1c13", linewidth=1.4, width=0.012, zorder=4,
+            if is_3d:
+                fig = go.Figure()
+                fig.add_trace(
+                    go.Scatter3d(
+                        x=[0, A[0]],
+                        y=[0, A[1]],
+                        z=[0, A[2]],
+                        mode="lines+markers+text",
+                        name="Vector A",
+                        line=dict(color="#111111", width=6),
+                        marker=dict(size=4, color="#111111"),
+                        text=["", vec_plot_label("A", A, True) if show_vals else ""],
+                        textposition="top center",
+                        hovertemplate="A: (%{x:.2f}, %{y:.2f}, %{z:.2f})<extra></extra>",
                     )
-                    if result is not None:
-                        ax_p.quiver(0, 0, result[0], result[1], angles="xy", scale_units="xy", scale=1, color=col_r, width=0.011, zorder=2)
-
-                    if show_vals:
-                        ax_p.text(A[0], A[1], f" A [{A[0]:.1f}, {A[1]:.1f}]", color="#111111", fontsize=9, fontweight="bold")
-                        ax_p.text(
-                            B[0], B[1], f" B [{B[0]:.1f}, {B[1]:.1f}]",
-                            color="#2a1c13", fontsize=9, fontweight="bold",
-                            bbox=dict(boxstyle="round,pad=0.15", facecolor="#ffffff", edgecolor="#2a1c13", lw=0.8),
+                )
+                fig.add_trace(
+                    go.Scatter3d(
+                        x=[0, B[0]],
+                        y=[0, B[1]],
+                        z=[0, B[2]],
+                        mode="lines+markers+text",
+                        name="Vector B",
+                        line=dict(color="#6b5344", width=6),
+                        marker=dict(size=4, color="#6b5344"),
+                        text=["", vec_plot_label("B", B, True) if show_vals else ""],
+                        textposition="top center",
+                        hovertemplate="B: (%{x:.2f}, %{y:.2f}, %{z:.2f})<extra></extra>",
+                    )
+                )
+                if result is not None:
+                    fig.add_trace(
+                        go.Scatter3d(
+                            x=[0, result[0]],
+                            y=[0, result[1]],
+                            z=[0, result[2]],
+                            mode="lines+markers+text",
+                            name=label,
+                            line=dict(color="#0284c7", width=7),
+                            marker=dict(size=5, color="#0284c7"),
+                            text=["", vec_plot_label(label, result, True) if show_vals else ""],
+                            textposition="top center",
+                            hovertemplate=f"{label}: (%{{x:.2f}}, %{{y:.2f}}, %{{z:.2f}})<extra></extra>",
                         )
-                        if result is not None:
-                            ax_p.text(result[0], result[1], f" {label} [{result[0]:.1f}, {result[1]:.1f}]", color="#0284c7", fontsize=9, fontweight="bold")
+                    )
+                stack = [A, B] + ([result] if result is not None else [])
+                lim = max(4.0, float(np.max(np.abs(np.vstack(stack)))) + 1.0)
+                fig.update_layout(
+                    height=440,
+                    margin=dict(l=0, r=0, b=0, t=20),
+                    paper_bgcolor="#ffffff",
+                    scene=dict(
+                        xaxis=dict(range=[-lim, lim], showgrid=show_grid, title="X"),
+                        yaxis=dict(range=[-lim, lim], showgrid=show_grid, title="Y"),
+                        zaxis=dict(range=[-lim, lim], showgrid=show_grid, title="Z"),
+                        aspectmode="cube",
+                    ),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                )
+                st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": True, "scrollZoom": True})
 
-                    stack = [A[:2], B[:2]] + ([result[:2]] if result is not None else [])
-                    lim = max(5.0, float(np.max(np.abs(np.vstack(stack)))) + 1.5)
-                    ax_p.set_xlim(-lim, lim)
-                    ax_p.set_ylim(-lim, lim)
-                    ax_p.set_aspect("equal")
+            else:
+                fig = go.Figure()
 
-                fig.tight_layout()
-                st.pyplot(fig, width="stretch")
-                plt.close(fig)
+                if show_para and op.startswith("Vector Addition"):
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[A[0], A[0] + B[0], B[0]],
+                            y=[A[1], A[1] + B[1], B[1]],
+                            mode="lines",
+                            line=dict(color="rgba(42,28,19,0.45)", width=2, dash="dash"),
+                            showlegend=False,
+                            hoverinfo="skip",
+                        )
+                    )
 
-    st.markdown("<div style='height: 10px'></div>", unsafe_allow_html=True)
+                def add_vec_2d(vec, name, color):
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[0, vec[0]],
+                            y=[0, vec[1]],
+                            mode="lines+markers",
+                            name=name,
+                            line=dict(color=color, width=3.5),
+                            marker=dict(size=[4, 8], color=color),
+                            hovertemplate=f"{name}: (%{{x:.2f}}, %{{y:.2f}})<extra></extra>",
+                        )
+                    )
+                    if show_vals:
+                        fig.add_annotation(
+                            x=vec[0],
+                            y=vec[1],
+                            text=vec_plot_label(name, vec, False),
+                            showarrow=True,
+                            arrowhead=3,
+                            arrowsize=1.2,
+                            arrowwidth=2,
+                            arrowcolor=color,
+                            ax=0,
+                            ay=-26,
+                            font=dict(color=color, size=11),
+                        )
+
+                add_vec_2d(A, "A", "#111111")
+                add_vec_2d(B, "B", "#6b5344")
+                if result is not None:
+                    add_vec_2d(result, label, "#0284c7")
+
+                stack = [A[:2], B[:2]] + ([result[:2]] if result is not None else [])
+                lim = max(5.0, float(np.max(np.abs(np.vstack(stack)))) + 1.5)
+                fig.update_layout(
+                    height=440,
+                    margin=dict(l=20, r=20, b=20, t=20),
+                    paper_bgcolor="#ffffff",
+                    plot_bgcolor="#ffffff",
+                    dragmode="pan",
+                    xaxis=dict(
+                        range=[-lim, lim],
+                        showgrid=show_grid,
+                        gridcolor="#e7e5e4",
+                        zeroline=True,
+                        zerolinecolor="#a8a29e",
+                        zerolinewidth=1.5,
+                    ),
+                    yaxis=dict(
+                        range=[-lim, lim],
+                        showgrid=show_grid,
+                        gridcolor="#e7e5e4",
+                        zeroline=True,
+                        zerolinecolor="#a8a29e",
+                        zerolinewidth=1.5,
+                        scaleanchor="x",
+                        scaleratio=1,
+                    ),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+                )
+                st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": True, "scrollZoom": True})
+
+    st.write("")
     angle_kind = (
         "Orthogonal (90°)"
         if abs(angle_deg - 90.0) < 0.5
@@ -989,7 +1111,41 @@ elif active_page == "Vector Operations":
     k1.markdown(f"<div class='kpi-card'><div class='kpi-label'>Vector Magnitudes</div><div class='kpi-value'>||A|| = {norm_a:.2f} | ||B|| = {norm_b:.2f}</div><div class='kpi-sub'>Euclidean norm</div></div>", unsafe_allow_html=True)
     k2.markdown(f"<div class='kpi-card'><div class='kpi-label'>Dot Product</div><div class='kpi-value'>A · B = {dot_ab:.2f}</div><div class='kpi-sub'>{angle_kind}</div></div>", unsafe_allow_html=True)
     k3.markdown(f"<div class='kpi-card'><div class='kpi-label'>Angle Between</div><div class='kpi-value'>θ = {angle_deg:.2f}°</div><div class='kpi-sub'>Degrees</div></div>", unsafe_allow_html=True)
-    k4.markdown(f"<div class='kpi-card'><div class='kpi-label'>Cross Product (3D)</div><div class='kpi-value'>[{cross_ab[0]:.1f}, {cross_ab[1]:.1f}, {cross_ab[2]:.1f}]</div><div class='kpi-sub'>A × B</div></div>", unsafe_allow_html=True)
+    k4.markdown(
+        f"<div class='kpi-card'><div class='kpi-label'>Cross Product (3D)</div>"
+        f"<div class='kpi-value' style='display:flex;align-items:center;'>{vec_col_html(cross_ab, True)}</div>"
+        f"<div class='kpi-sub'>A × B</div></div>",
+        unsafe_allow_html=True,
+    )
+
+    st.write("")
+    with st.expander("Step-by-Step Calculation", expanded=True):
+        a_col = vec_col_latex(A, is_3d)
+        b_col = vec_col_latex(B, is_3d)
+        r_col = vec_col_latex(result, is_3d) if result is not None else ""
+        c_col = vec_col_latex(cross_ab, True)
+
+        if op.startswith("Vector Addition"):
+            st.latex(rf"A + B = {a_col} + {b_col} = {r_col}")
+        elif op.startswith("Vector Subtraction"):
+            st.latex(rf"A - B = {a_col} - {b_col} = {r_col}")
+        elif op.startswith("Scalar"):
+            st.latex(rf"{k:g} \cdot A = {k:g}\,{a_col} = {r_col}")
+        elif op.startswith("Dot"):
+            st.latex(rf"A \cdot B = {a_col} \cdot {b_col} = {dot_ab:.2f}")
+        elif op.startswith("Cross"):
+            st.latex(rf"A \times B = {vec_col_latex(A, True)} \times {vec_col_latex(B, True)} = {c_col}")
+        elif op.startswith("Vector Magnitude"):
+            st.latex(rf"\|A\| = \left\|{a_col}\right\| = {norm_a:.2f}")
+            st.latex(rf"\|B\| = \left\|{b_col}\right\| = {norm_b:.2f}")
+        elif op.startswith("Angle"):
+            st.latex(
+                rf"\theta = \arccos\!\left(\frac{{{a_col} \cdot {b_col}}}{{\|A\|\,\|B\|}}\right) = {angle_deg:.2f}^\circ"
+            )
+        elif op.startswith("Vector Projection"):
+            st.latex(
+                rf"\text{{proj}}_B(A) = \frac{{{a_col} \cdot {b_col}}}{{{b_col} \cdot {b_col}}}\,{b_col} = {r_col}"
+            )
 
 elif active_page == "Geometric Transformations":
     uploaded = st.file_uploader("Upload image (PNG/JPG)", type=["png", "jpg", "jpeg"])
@@ -1098,7 +1254,10 @@ elif active_page == "Geometric Transformations":
     chips_html = "".join(
         f"<div class='param-chip'><strong>{k}:</strong> {v}</div>" for k, v in param_items
     )
-    cells_html = "".join(f"<div>{v:6.2f}</div>" for row in M for v in row)
+    cells_html = "".join(
+        f"<div>[{row[0]:6.2f} &nbsp; {row[1]:6.2f} &nbsp; {row[2]:6.2f}]</div>"
+        for row in M
+    )
 
     c1, c2, c3 = st.columns([1, 1.15, 1], vertical_alignment="center")
     c1.image(orig, caption="Original Image", width="stretch")
@@ -1243,11 +1402,13 @@ else:
                         break
             img = fit_square_photo(photo_path, size=480) if photo_path else fallback_avatar(idx)
             uri = img_to_data_uri(img)
+            student_id = (member.get("student_id") or "").strip() or "Student ID: —"
 
             st.markdown(
                 f"""
                 <div class="team-card">
                     <div class="team-name-bubble">{member["name"]}</div>
+                    <div><span class="team-id-badge">{student_id}</span></div>
                     <img class="team-photo" src="{uri}" alt="{member["name"]}" />
                 </div>
                 """,
