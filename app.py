@@ -285,7 +285,7 @@ if qp_page in valid_pages:
 active_page = st.session_state["active_page"]
 is_dark_theme = getattr(getattr(st.context, "theme", None), "type", None) == "dark"
 
-dark_btn_css = (
+btn_color_css = (
     """
     [data-testid='stBaseButton-secondary'],
     [data-testid='stBaseButton-secondary'] *,
@@ -303,7 +303,20 @@ dark_btn_css = (
     }
     """
     if is_dark_theme
-    else ""
+    else """
+    [data-testid='stBaseButton-secondary'],
+    [data-testid='stBaseButton-secondary'] *,
+    [data-testid='stFileUploaderDropzone'] button,
+    [data-testid='stFileUploaderDropzone'] button *,
+    .stButton button,
+    .stButton button * {
+        color: #2a1c13 !important;
+    }
+    .stButton button:disabled,
+    .stButton button:disabled * {
+        color: rgba(42, 28, 19, 0.5) !important;
+    }
+    """
 )
 
 st.markdown(
@@ -359,7 +372,7 @@ st.markdown(
         {font_face_css}
         {bg_css}
         {font_apply_css}
-        {dark_btn_css}
+        {btn_color_css}
 
         header[data-testid='stHeader'] {{
             background: transparent !important;
@@ -528,6 +541,18 @@ st.markdown(
 
         [data-testid='stExpander'] {{
             margin-top: 18px !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            border: 1.5px solid rgba(42, 28, 19, 0.18) !important;
+            border-radius: 16px !important;
+            color: #2a1c13 !important;
+        }}
+        [data-testid='stExpander'] summary,
+        [data-testid='stExpander'] summary *,
+        [data-testid='stExpander'] [data-testid='stMarkdownContainer'],
+        [data-testid='stExpander'] [data-testid='stMarkdownContainer'] *,
+        [data-testid='stExpander'] .katex,
+        [data-testid='stExpander'] .katex * {{
+            color: #2a1c13 !important;
         }}
 
         [data-testid='stMetricValue'], [data-testid='stMetricLabel'] {{
@@ -543,6 +568,13 @@ st.markdown(
             font-size: 0.92rem;
             color: #2a1c13;
             margin-top: 8px;
+        }}
+        .step-calc-box {{
+            background: #faf6f0;
+            border: 1.5px solid rgba(42, 28, 19, 0.18);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #2a1c13;
         }}
         .vec-legend {{
             display: flex;
@@ -633,7 +665,6 @@ if music_path is not None:
 
     target_gain = 0.35
     src_sig = f"{music_path.name}:{music_path.stat().st_size}:g{target_gain}"
-    default_muted_js = "false" if st.session_state["music_on"] else "true"
 
     bgm_js = """
         <script>
@@ -1149,27 +1180,29 @@ elif active_page == "Vector Operations":
         r_col = vec_col_latex(result, is_3d) if result is not None else ""
         c_col = vec_col_latex(cross_ab, True)
 
+        st.markdown("<div class='step-calc-box'>", unsafe_allow_html=True)
         if op.startswith("Vector Addition"):
-            st.latex(rf"A + B = {a_col} + {b_col} = {r_col}")
+            st.latex(rf"\color{{#2a1c13}}{{A + B = {a_col} + {b_col} = {r_col}}}")
         elif op.startswith("Vector Subtraction"):
-            st.latex(rf"A - B = {a_col} - {b_col} = {r_col}")
+            st.latex(rf"\color{{#2a1c13}}{{A - B = {a_col} - {b_col} = {r_col}}}")
         elif op.startswith("Scalar"):
-            st.latex(rf"{k:g} \cdot A = {k:g}\,{a_col} = {r_col}")
+            st.latex(rf"\color{{#2a1c13}}{{{k:g} \cdot A = {k:g}\,{a_col} = {r_col}}}")
         elif op.startswith("Dot"):
-            st.latex(rf"A \cdot B = {a_col} \cdot {b_col} = {dot_ab:.2f}")
+            st.latex(rf"\color{{#2a1c13}}{{A \cdot B = {a_col} \cdot {b_col} = {dot_ab:.2f}}}")
         elif op.startswith("Cross"):
-            st.latex(rf"A \times B = {vec_col_latex(A, True)} \times {vec_col_latex(B, True)} = {c_col}")
+            st.latex(rf"\color{{#2a1c13}}{{A \times B = {vec_col_latex(A, True)} \times {vec_col_latex(B, True)} = {c_col}}}")
         elif op.startswith("Vector Magnitude"):
-            st.latex(rf"\|A\| = \left\|{a_col}\right\| = {norm_a:.2f}")
-            st.latex(rf"\|B\| = \left\|{b_col}\right\| = {norm_b:.2f}")
+            st.latex(rf"\color{{#2a1c13}}{{\|A\| = \left\|{a_col}\right\| = {norm_a:.2f}}}")
+            st.latex(rf"\color{{#2a1c13}}{{\|B\| = \left\|{b_col}\right\| = {norm_b:.2f}}}")
         elif op.startswith("Angle"):
             st.latex(
-                rf"\theta = \arccos\!\left(\frac{{{a_col} \cdot {b_col}}}{{\|A\|\,\|B\|}}\right) = {angle_deg:.2f}^\circ"
+                rf"\color{{#2a1c13}}{{\theta = \arccos\!\left(\frac{{{a_col} \cdot {b_col}}}{{\|A\|\,\|B\|}}\right) = {angle_deg:.2f}^\circ}}"
             )
         elif op.startswith("Vector Projection"):
             st.latex(
-                rf"\text{{proj}}_B(A) = \frac{{{a_col} \cdot {b_col}}}{{{b_col} \cdot {b_col}}}\,{b_col} = {r_col}"
+                rf"\color{{#2a1c13}}{{\text{{proj}}_B(A) = \frac{{{a_col} \cdot {b_col}}}{{{b_col} \cdot {b_col}}}\,{b_col} = {r_col}}}"
             )
+        st.markdown("</div>", unsafe_allow_html=True)
 
 elif active_page == "Geometric Transformations":
     uploaded = st.file_uploader("Upload image (PNG/JPG)", type=["png", "jpg", "jpeg"])
@@ -1342,6 +1375,7 @@ elif active_page == "Mini Missions":
     st.session_state.setdefault("unlocked_mission", 0)
     st.session_state.setdefault("completed_missions", set())
     st.session_state.setdefault("active_mission", 0)
+    st.session_state.setdefault("mission_feedback", None)
 
     completed = st.session_state["completed_missions"]
     unlocked = min(st.session_state["unlocked_mission"], len(missions) - 1)
@@ -1365,7 +1399,9 @@ elif active_page == "Mini Missions":
             width="stretch",
         ):
             st.session_state["active_mission"] = i
+            st.session_state["mission_feedback"] = None
             active_idx = i
+            st.rerun()
 
     title, prompt, hint, mode, target = missions[active_idx]
     st.info(f"**Mission {active_idx + 1:02d} — {title}:** {prompt}")
@@ -1379,6 +1415,7 @@ elif active_page == "Mini Missions":
         st.session_state["unlocked_mission"] = 0
         st.session_state["completed_missions"] = set()
         st.session_state["active_mission"] = 0
+        st.session_state["mission_feedback"] = None
         st.rerun()
 
     if check_clicked:
@@ -1396,21 +1433,41 @@ elif active_page == "Mini Missions":
 
         if ok:
             completed.add(active_idx)
+            st.session_state["completed_missions"] = completed
             if active_idx + 1 < len(missions):
                 next_idx = active_idx + 1
                 st.session_state["unlocked_mission"] = max(
                     st.session_state["unlocked_mission"], next_idx
                 )
                 st.session_state["active_mission"] = next_idx
-                st.success(f"Correct! Mission {next_idx + 1:02d} unlocked.")
-                st.rerun()
+                st.session_state["mission_feedback"] = (
+                    "success",
+                    f"Correct! Mission {next_idx + 1:02d} unlocked.",
+                )
             else:
-                st.success("Correct! All missions completed.")
+                st.session_state["mission_feedback"] = (
+                    "success",
+                    "Correct! All missions completed.",
+                )
+            st.rerun()
         else:
-            st.error("Not quite yet. Try again or check the hint.")
+            st.session_state["mission_feedback"] = (
+                "error",
+                "Not quite yet. Try again or check the hint.",
+            )
 
     if hint_clicked:
-        st.warning(hint)
+        st.session_state["mission_feedback"] = ("warning", hint)
+
+    feedback = st.session_state.get("mission_feedback")
+    if feedback:
+        kind, msg = feedback
+        if kind == "success":
+            st.success(msg)
+        elif kind == "warning":
+            st.warning(msg)
+        else:
+            st.error(msg)
 
 else:
     st.markdown("### Team Profiles")
