@@ -268,54 +268,6 @@ dark_btn_css = (
 st.markdown(
     f"""
     <style>
-    {{
-            .block-container {{
-                padding-top: 1rem !important;
-                padding-left: 0.9rem !important;
-                padding-right: 0.9rem !important;
-            }}
-            .top-bar {{
-                gap: 10px;
-                padding: 8px 2px 12px 2px;
-            }}
-            .brand-text {{
-                font-size: 1.9rem !important;
-            }}
-            .nav-right {{
-                gap: 12px;
-                margin-left: 0;
-                width: 100%;
-                overflow-x: auto;
-                flex-wrap: nowrap;
-                padding-bottom: 4px;
-                -webkit-overflow-scrolling: touch;
-            }}
-            .nav-link {{
-                font-size: 0.95rem !important;
-                white-space: nowrap;
-                flex: 0 0 auto;
-            }}
-            .kpi-value {{
-                font-size: 1.05rem !important;
-            }}
-        }}
-
-        @media (max-width: 640px) {{
-            .brand-text {{
-                font-size: 1.55rem !important;
-            }}
-            [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="mission_tab_"]),
-            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) {{
-                flex-wrap: wrap !important;
-                gap: 8px !important;
-            }}
-            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) > div {{
-                flex: 1 1 calc(50% - 8px) !important;
-                min-width: calc(50% - 8px) !important;
-                max-width: calc(50% - 8px) !important;
-            }}
-        }}
-        
         {font_face_css}
         {bg_css}
         {font_apply_css}
@@ -533,12 +485,52 @@ st.markdown(
             opacity: 0.75;
             margin-top: 2px;
         }}
-    
-    @media (max-width: 900px) {{
+    @media (max-width: 900px)
+            .block-container {{
+                padding-top: 1rem !important;
+                padding-left: 0.9rem !important;
+                padding-right: 0.9rem !important;
+            }}
+            .top-bar {{
+                gap: 10px;
+                padding: 8px 2px 12px 2px;
+            }}
+            .brand-text {{
+                font-size: 1.9rem !important;
+            }}
+            .nav-right {{
+                gap: 12px;
+                margin-left: 0;
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+            }}
+            .nav-link {{
+                font-size: 0.95rem !important;
+                white-space: nowrap;
+                flex: 0 0 auto;
+            }}
+            .kpi-value {{
+                font-size: 1.05rem !important;
+            }}
         }}
     @media (max-width: 640px) {{
+            .brand-text {{
+                font-size: 1.55rem !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="mission_tab_"]),
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) {{
+                flex-wrap: wrap !important;
+                gap: 8px !important;
+            }}
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) > div {{
+                flex: 1 1 calc(50% - 8px) !important;
+                min-width: calc(50% - 8px) !important;
+                max-width: calc(50% - 8px) !important;
+            }}
         }}
-    }}
     </style>
     """,
     unsafe_allow_html=True,
