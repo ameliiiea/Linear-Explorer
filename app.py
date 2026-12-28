@@ -299,7 +299,7 @@ st.markdown(
                 font-size: 1.05rem !important;
             }}
         }}
-    @media (max-width: 640px) {{
+        @media (max-width: 640px) {{
             .brand-text {{
                 font-size: 1.55rem !important;
             }}
