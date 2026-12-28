@@ -467,16 +467,20 @@ st.markdown(
             display: block;
         }}
 
-        [data-testid='stFileUploader'] > label {{
-            display: flex !important;
-            justify-content: center !important;
-            align-items: center !important;
+        [data-testid='stFileUploader'] {{
             width: 100% !important;
-            text-align: center !important;
         }}
-        [data-testid='stFileUploader'] > label > div {{
+        [data-testid='stFileUploader'] > label {{
+            display: block !important;
             width: 100% !important;
             text-align: center !important;
+            margin: 0 auto 8px auto !important;
+        }}
+        [data-testid='stFileUploader'] > label > div,
+        [data-testid='stFileUploader'] > label p {{
+            width: 100% !important;
+            text-align: center !important;
+            margin: 0 auto !important;
         }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
@@ -567,9 +571,12 @@ st.markdown(
         }}
         [data-testid='stExpander'] [data-testid='stLatex'],
         [data-testid='stExpander'] [data-testid='stLatex'] > div,
+        [data-testid='stExpander'] [data-testid='stLatex'] > div > div,
         [data-testid='stExpander'] .katex-display,
-        [data-testid='stExpander'] .katex-display > .katex {{
+        [data-testid='stExpander'] .katex-display > .katex,
+        [data-testid='stExpander'] .katex-html {{
             background: transparent !important;
+            background-color: transparent !important;
             border: none !important;
             box-shadow: none !important;
         }}
@@ -590,6 +597,7 @@ st.markdown(
         }}
         .step-calc-box {{
             background: transparent !important;
+            background-color: transparent !important;
             border: none !important;
             border-radius: 0 !important;
             box-shadow: none !important;
