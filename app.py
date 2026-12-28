@@ -468,33 +468,28 @@ st.markdown(
         }}
 
         [data-testid='stFileUploaderDropzone'] {{
+            position: relative !important;
             display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
-            gap: 8px !important;
             text-align: center !important;
         }}
-        [data-testid='stFileUploaderDropzone'] > div,
-        [data-testid='stFileUploaderDropzone'] section {{
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 100% !important;
+        [data-testid='stFileUploaderDropzone'] button {{
+            position: relative !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            margin: 0 !important;
+            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
+            letter-spacing: normal !important;
+            word-spacing: normal !important;
+            white-space: nowrap !important;
         }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
             font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif !important;
             font-variant-ligatures: normal !important;
             letter-spacing: normal !important;
-        }}
-        [data-testid='stFileUploaderDropzone'] button {{
-            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
-            letter-spacing: normal !important;
-            word-spacing: normal !important;
-            white-space: nowrap !important;
-            margin: 0 auto !important;
         }}
 
         .inspector-card {{
@@ -571,6 +566,7 @@ st.markdown(
         [data-testid='stExpander'] .katex * {{
             color: #2a1c13 !important;
         }}
+        [data-testid='stExpander'] details > div:last-child,
         [data-testid='stExpander'] [data-testid='stExpanderDetails'],
         [data-testid='stExpander'] [data-testid='stExpanderDetails'] > div,
         [data-testid='stExpander'] [data-testid='stLatex'],
