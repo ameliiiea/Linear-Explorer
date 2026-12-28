@@ -24,9 +24,9 @@ USE_CUSTOM_FONT = True
 USE_BODY_FONT = True
 
 TEAM_MEMBERS = [
-    {"name": "Fathia Tsabita Ramadhani", "student_id": "004202500111", "photo": "Team1.png"},
-    {"name": "Amelia Ayu Safira", "student_id": "004202500112", "photo": "Team2.png"},
-    {"name": "Raffa Baihaqi Azzurri", "student_id": "004202500044", "photo": "Team3.png"},
+    {"name": "Fathia Tsabita Ramadhani", "student_id": "", "photo": "Team1.png"},
+    {"name": "Amelia Ayu Safira", "student_id": "", "photo": "Team2.png"},
+    {"name": "Raffa Baihaqi Azzurri", "student_id": "", "photo": "Team3.png"},
 ]
 
 
@@ -467,22 +467,6 @@ st.markdown(
             display: block;
         }}
 
-        [data-testid='stFileUploaderDropzone'] {{
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
-            min-height: 112px !important;
-        }}
-        [data-testid='stFileUploaderDropzone'] > div {{
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
-            width: 100% !important;
-        }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
             font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif !important;
@@ -494,7 +478,6 @@ st.markdown(
             letter-spacing: normal !important;
             word-spacing: normal !important;
             white-space: nowrap !important;
-            margin: 6px auto 0 auto !important;
         }}
 
         .inspector-card {{
@@ -563,9 +546,6 @@ st.markdown(
             border-radius: 16px !important;
             color: #2a1c13 !important;
         }}
-        [data-testid='stExpander'] [data-testid='stExpanderDetails'] {{
-            background: transparent !important;
-        }}
         [data-testid='stExpander'] summary,
         [data-testid='stExpander'] summary *,
         [data-testid='stExpander'] [data-testid='stMarkdownContainer'],
@@ -590,10 +570,10 @@ st.markdown(
             margin-top: 8px;
         }}
         .step-calc-box {{
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            padding: 4px 2px;
+            background: #faf6f0;
+            border: 1.5px solid rgba(42, 28, 19, 0.18);
+            border-radius: 12px;
+            padding: 12px 14px;
             color: #2a1c13;
         }}
         .vec-legend {{
@@ -688,29 +668,16 @@ if music_path is not None:
 
     bgm_js = """
         <script>
-        (function() {
-            const targets = [window];
+    (    function() {
+            let rootWin = window.parent;
             try {
-                if (window.parent && targets.indexOf(window.parent) === -1) targets.push(window.parent);
-            } catch (_) {}
-            try {
-                if (window.top && targets.indexOf(window.top) === -1) targets.push(window.top);
-            } catch (_) {}
-
-            let rootWin = window;
-            let doc = document;
-            for (const candidate of targets) {
-                try {
-                    const testId = "__bgm_probe_" + Math.random().toString(36).slice(2);
-                    const probe = candidate.document.createElement("div");
-                    probe.id = testId;
-                    candidate.document.body.appendChild(probe);
-                    probe.remove();
-                    rootWin = candidate;
-                    doc = candidate.document;
-                    break;
-                } catch (_) {}
+                if (window.top && window.top.document && window.top !== window) {
+                    rootWin = window.top;
+                }
+            } catch (_) {
+            rootWin = window.parent;
             }
+            const doc = rootWin.document;
 
             const audioId = "linear-explorer-bgm";
             const btnId = "linear-explorer-bgm-btn";
@@ -781,26 +748,6 @@ if music_path is not None:
                 }
             };
 
-            const toggleMusic = (e) => {
-                if (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-                }
-                if (rootWin.__bgmManualMute) {
-                    rootWin.__bgmManualMute = false;
-                    try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
-                    tryPlay();
-                } else if (audio.paused) {
-                    tryPlay();
-                } else {
-                    rootWin.__bgmManualMute = true;
-                    audio.pause();
-                    try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
-                }
-                syncBtn();
-            };
-
             const existing = doc.querySelectorAll('[id="' + btnId + '"]');
             for (let i = 1; i < existing.length; i++) {
                 existing[i].remove();
@@ -811,37 +758,46 @@ if music_path is not None:
                 btn = doc.createElement("button");
                 btn.id = btnId;
                 btn.type = "button";
-                btn.addEventListener("click", toggleMusic, true);
-                btn.addEventListener("pointerdown", (e) => { e.stopPropagation(); }, true);
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (rootWin.__bgmManualMute) {
+                        rootWin.__bgmManualMute = false;
+                        try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
+                        tryPlay();
+                    } else if (audio.paused) {
+                        tryPlay();
+                    } else {
+                        rootWin.__bgmManualMute = true;
+                        audio.pause();
+                        try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
+                    }
+                    syncBtn();
+                });
                 doc.body.appendChild(btn);
             }
 
-            const positionBtn = () => {
-                const w = rootWin.innerWidth || window.innerWidth || 1280;
-                const isMobile = w <= 768;
-                Object.assign(btn.style, {
-                    position: "fixed",
-                    top: isMobile ? "18px" : "14px",
-                    bottom: "auto",
-                    right: isMobile ? "56px" : "68px",
-                    left: "auto",
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "999px",
-                    border: "1.5px solid rgba(42, 28, 19, 0.45)",
-                    fontSize: "13px",
-                    fontWeight: "700",
-                    cursor: "pointer",
-                    pointerEvents: "auto",
-                    userSelect: "none",
-                    zIndex: "2147483647",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.22)",
-                });
-            };
-            positionBtn();
+            const w = rootWin.innerWidth || window.innerWidth || 1280;
+            const isMobile = w <= 768;
+            const isTablet = w > 768 && w <= 1180;
+            Object.assign(btn.style, {
+                position: "fixed",
+                top: isMobile ? "18px" : "18px",
+                bottom: "auto",
+                right: isMobile ? "55px" : (isTablet ? "55px" : "55px"),
+                width: "24px",
+                height: "24px",
+                borderRadius: "999px",
+                border: "1.5px solid rgba(42, 28, 19, 0.35)",
+                fontSize: "13px",
+                fontWeight: "700",
+                cursor: "pointer",
+                zIndex: "2147483647",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.18)",
+            });
 
             if (!rootWin.__bgmBound) {
                 rootWin.__bgmBound = true;
@@ -851,7 +807,7 @@ if music_path is not None:
                     try { rootWin.sessionStorage.setItem(timeKey, String(audio.currentTime || 0)); } catch (_) {}
                 });
                 const onGesture = (e) => {
-                    if (e && e.target && (e.target.id === btnId || (e.target.closest && e.target.closest("#" + btnId)))) return;
+                    if (e && e.target && e.target.id === btnId) return;
                     if (!rootWin.__bgmManualMute && audio.paused) {
                         tryPlay();
                     }
@@ -859,21 +815,7 @@ if music_path is not None:
                 doc.addEventListener("pointerdown", onGesture, { passive: true });
                 doc.addEventListener("touchend", onGesture, { passive: true });
                 doc.addEventListener("keydown", onGesture, { passive: true });
-                rootWin.addEventListener("resize", positionBtn, { passive: true });
             }
-
-            if (rootWin.__bgmObserver) {
-                rootWin.__bgmObserver.disconnect();
-            }
-            const observer = new MutationObserver(() => {
-                if (!doc.getElementById(btnId)) {
-                    doc.body.appendChild(btn);
-                }
-                positionBtn();
-                syncBtn();
-            });
-            observer.observe(doc.body, { childList: true, subtree: false });
-            rootWin.__bgmObserver = observer;
 
             syncBtn();
             if (!rootWin.__bgmManualMute && audio.paused) {
@@ -1238,6 +1180,7 @@ elif active_page == "Vector Operations":
         r_col = vec_col_latex(result, is_3d) if result is not None else ""
         c_col = vec_col_latex(cross_ab, True)
 
+        st.markdown("<div class='step-calc-box'>", unsafe_allow_html=True)
         if op.startswith("Vector Addition"):
             st.latex(rf"\color{{#2a1c13}}{{A + B = {a_col} + {b_col} = {r_col}}}")
         elif op.startswith("Vector Subtraction"):
@@ -1259,6 +1202,7 @@ elif active_page == "Vector Operations":
             st.latex(
                 rf"\color{{#2a1c13}}{{\text{{proj}}_B(A) = \frac{{{a_col} \cdot {b_col}}}{{{b_col} \cdot {b_col}}}\,{b_col} = {r_col}}}"
             )
+        st.markdown("</div>", unsafe_allow_html=True)
 
 elif active_page == "Geometric Transformations":
     uploaded = st.file_uploader("Upload image (PNG/JPG)", type=["png", "jpg", "jpeg"])
