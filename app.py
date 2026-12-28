@@ -688,11 +688,11 @@ if music_path is not None:
             const isTablet = w > 768 && w <= 1180;
             Object.assign(btn.style, {
                 position: "fixed",
-                top: isMobile ? "22px" : "24px",
+                top: isMobile ? "22px" : "22px",
                 bottom: "auto",
-                right: isMobile ? "70px" : (isTablet ? "70px" : "100px"),
-                width: "20px",
-                height: "20px",
+                right: isMobile ? "65px" : (isTablet ? "65px" : "90px"),
+                width: "24px",
+                height: "24px",
                 borderRadius: "999px",
                 border: "1.5px solid rgba(42, 28, 19, 0.35)",
                 fontSize: "13px",
