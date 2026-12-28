@@ -285,8 +285,7 @@ if qp_page in valid_pages:
 active_page = st.session_state["active_page"]
 is_dark_theme = getattr(getattr(st.context, "theme", None), "type", None) == "dark"
 
-btn_color_css = (
-    """
+btn_color_css = """
     [data-testid='stBaseButton-secondary'],
     [data-testid='stBaseButton-secondary'] *,
     [data-testid='stBaseButton-primary'],
@@ -297,16 +296,11 @@ btn_color_css = (
     .stButton button * {
         color: #2a1c13 !important;
     }
-    [data-testid='stBaseButton-secondary'],
-    .stButton button {
-        background-color: #faf6f0 !important;
-        border-color: rgba(42, 28, 19, 0.35) !important;
-    }
     .stButton button:disabled,
     .stButton button:disabled * {
         color: rgba(42, 28, 19, 0.5) !important;
     }
-    """
+"""
     if is_dark_theme
     else """
     [data-testid='stBaseButton-secondary'],
