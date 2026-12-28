@@ -321,6 +321,10 @@ btn_color_css = (
 st.markdown(
     f"""
     <style>
+    div[class*="st-key-vec_reset"] button {
+    background: transparent !important;
+    border: 1px solid rgba(42, 28, 19, 0.35) !important;
+}
     @media (max-width: 900px) {{
             .block-container {{
                 padding-top: 1rem !important;
