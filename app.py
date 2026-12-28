@@ -467,29 +467,17 @@ st.markdown(
             display: block;
         }}
 
-        [data-testid='stFileUploaderDropzone'] {{
-            position: relative !important;
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            text-align: center !important;
-        }}
-        [data-testid='stFileUploaderDropzone'] button {{
-            position: relative !important;
-            left: 50% !important;
-            transform: translateX(-50%) !important;
-            margin: 0 !important;
-            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
-            letter-spacing: normal !important;
-            word-spacing: normal !important;
-            white-space: nowrap !important;
-        }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
             font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif !important;
             font-variant-ligatures: normal !important;
             letter-spacing: normal !important;
+        }}
+        [data-testid='stFileUploaderDropzone'] button {{
+            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif !important;
+            letter-spacing: normal !important;
+            word-spacing: normal !important;
+            white-space: nowrap !important;
         }}
 
         .inspector-card {{
@@ -553,8 +541,10 @@ st.markdown(
 
         [data-testid='stExpander'] {{
             margin-top: 18px !important;
-            background: rgba(255, 255, 255, 0.92) !important;
-            border: 1.5px solid rgba(42, 28, 19, 0.18) !important;
+            background: rgba(255, 255, 255, 0.22) !important;
+            backdrop-filter: blur(6px) !important;
+            -webkit-backdrop-filter: blur(6px) !important;
+            border: 1.5px solid rgba(42, 28, 19, 0.22) !important;
             border-radius: 16px !important;
             color: #2a1c13 !important;
         }}
@@ -594,8 +584,8 @@ st.markdown(
             margin-top: 8px;
         }}
         .step-calc-box {{
-            background: #faf6f0;
-            border: 1.5px solid rgba(42, 28, 19, 0.18);
+            background: rgba(255, 255, 255, 0.22);
+            border: 1.5px solid rgba(42, 28, 19, 0.22);
             border-radius: 12px;
             padding: 12px 14px;
             color: #2a1c13;
@@ -1227,11 +1217,7 @@ elif active_page == "Vector Operations":
             )
 
 elif active_page == "Geometric Transformations":
-    uploaded = st.file_uploader(
-        "Upload image (PNG/JPG)",
-        type=["png", "jpg", "jpeg"],
-        label_visibility="collapsed",
-    )
+    uploaded = st.file_uploader("Upload image (PNG/JPG)", type=["png", "jpg", "jpeg"])
     geo_path = find_geo_image()
 
     if uploaded is not None:
