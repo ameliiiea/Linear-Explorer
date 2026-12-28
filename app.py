@@ -691,14 +691,14 @@ if music_path is not None:
     
             const w = rootWin.innerWidth || window.innerWidth || 1280;
             const isMobile = w <= 768;
-            const isTablet = w > 768 && w <= 1024;
+            const isTablet = w > 768 && w <= 1180;
             Object.assign(btn.style, {
                 position: "fixed",
-                top: isMobile ? "14px" : "12px",
+                top: isMobile ? "18px" : "18px",
                 bottom: "auto",
-                right: isMobile ? "56px" : (isTablet ? "150px" : "245px"),
-                width: "26px",
-                height: "26px",
+                right: isMobile ? "55px" : (isTablet ? "55px" : "55px"),
+                width: "24px",
+                height: "24px",
                 borderRadius: "999px",
                 border: "1.5px solid rgba(42, 28, 19, 0.35)",
                 fontSize: "13px",
