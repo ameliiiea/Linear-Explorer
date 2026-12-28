@@ -467,20 +467,21 @@ st.markdown(
             display: block;
         }}
 
-        [data-testid='stFileUploader'] {{
-            width: 100% !important;
-        }}
-        [data-testid='stFileUploader'] > label {{
-            display: block !important;
-            width: 100% !important;
+        [data-testid='stFileUploaderDropzone'] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
             text-align: center !important;
-            margin: 0 auto 8px auto !important;
         }}
-        [data-testid='stFileUploader'] > label > div,
-        [data-testid='stFileUploader'] > label p {{
+        [data-testid='stFileUploaderDropzone'] > div,
+        [data-testid='stFileUploaderDropzone'] section {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
             width: 100% !important;
-            text-align: center !important;
-            margin: 0 auto !important;
         }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
             display: none !important;
@@ -493,6 +494,7 @@ st.markdown(
             letter-spacing: normal !important;
             word-spacing: normal !important;
             white-space: nowrap !important;
+            margin: 0 auto !important;
         }}
 
         .inspector-card {{
@@ -569,12 +571,12 @@ st.markdown(
         [data-testid='stExpander'] .katex * {{
             color: #2a1c13 !important;
         }}
+        [data-testid='stExpander'] [data-testid='stExpanderDetails'],
+        [data-testid='stExpander'] [data-testid='stExpanderDetails'] > div,
         [data-testid='stExpander'] [data-testid='stLatex'],
         [data-testid='stExpander'] [data-testid='stLatex'] > div,
-        [data-testid='stExpander'] [data-testid='stLatex'] > div > div,
         [data-testid='stExpander'] .katex-display,
-        [data-testid='stExpander'] .katex-display > .katex,
-        [data-testid='stExpander'] .katex-html {{
+        [data-testid='stExpander'] .katex-display > .katex {{
             background: transparent !important;
             background-color: transparent !important;
             border: none !important;
@@ -596,12 +598,10 @@ st.markdown(
             margin-top: 8px;
         }}
         .step-calc-box {{
-            background: transparent !important;
-            background-color: transparent !important;
-            border: none !important;
-            border-radius: 0 !important;
-            box-shadow: none !important;
-            padding: 0 !important;
+            background: #faf6f0;
+            border: 1.5px solid rgba(42, 28, 19, 0.18);
+            border-radius: 12px;
+            padding: 12px 14px;
             color: #2a1c13;
         }}
         .vec-legend {{
@@ -696,26 +696,14 @@ if music_path is not None:
 
     bgm_js = """
         <script>
-        (function() {
-            let rootWin = window;
+    (    function() {
+            let rootWin = window.parent;
             try {
                 if (window.top && window.top.document && window.top !== window) {
-                    const testNode = window.top.document.createElement("span");
-                    window.top.document.body.appendChild(testNode);
-                    testNode.remove();
                     rootWin = window.top;
                 }
             } catch (_) {
-                try {
-                    if (window.parent && window.parent.document && window.parent !== window) {
-                        const testNode = window.parent.document.createElement("span");
-                        window.parent.document.body.appendChild(testNode);
-                        testNode.remove();
-                        rootWin = window.parent;
-                    }
-                } catch (_) {
-                    rootWin = window;
-                }
+            rootWin = window.parent;
             }
             const doc = rootWin.document;
 
@@ -788,23 +776,6 @@ if music_path is not None:
                 }
             };
 
-            const toggleHandler = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (rootWin.__bgmManualMute) {
-                    rootWin.__bgmManualMute = false;
-                    try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
-                    tryPlay();
-                } else if (audio.paused) {
-                    tryPlay();
-                } else {
-                    rootWin.__bgmManualMute = true;
-                    audio.pause();
-                    try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
-                }
-                syncBtn();
-            };
-
             const existing = doc.querySelectorAll('[id="' + btnId + '"]');
             for (let i = 1; i < existing.length; i++) {
                 existing[i].remove();
@@ -815,12 +786,23 @@ if music_path is not None:
                 btn = doc.createElement("button");
                 btn.id = btnId;
                 btn.type = "button";
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (rootWin.__bgmManualMute) {
+                        rootWin.__bgmManualMute = false;
+                        try { rootWin.localStorage.setItem(muteKey, "false"); } catch (_) {}
+                        tryPlay();
+                    } else if (audio.paused) {
+                        tryPlay();
+                    } else {
+                        rootWin.__bgmManualMute = true;
+                        audio.pause();
+                        try { rootWin.localStorage.setItem(muteKey, "true"); } catch (_) {}
+                    }
+                    syncBtn();
+                });
                 doc.body.appendChild(btn);
-            }
-            if (btn.dataset.bgmBound !== "1") {
-                btn.dataset.bgmBound = "1";
-                btn.addEventListener("click", toggleHandler, true);
-                btn.addEventListener("pointerdown", (e) => { e.stopPropagation(); }, true);
             }
 
             const w = rootWin.innerWidth || window.innerWidth || 1280;
@@ -838,7 +820,6 @@ if music_path is not None:
                 fontSize: "13px",
                 fontWeight: "700",
                 cursor: "pointer",
-                pointerEvents: "auto",
                 zIndex: "2147483647",
                 display: "flex",
                 alignItems: "center",
@@ -1250,7 +1231,11 @@ elif active_page == "Vector Operations":
             )
 
 elif active_page == "Geometric Transformations":
-    uploaded = st.file_uploader("Upload image (PNG/JPG)", type=["png", "jpg", "jpeg"])
+    uploaded = st.file_uploader(
+        "Upload image (PNG/JPG)",
+        type=["png", "jpg", "jpeg"],
+        label_visibility="collapsed",
+    )
     geo_path = find_geo_image()
 
     if uploaded is not None:
