@@ -295,11 +295,16 @@ btn_color_css = (
     [data-testid='stFileUploaderDropzone'] button *,
     .stButton button,
     .stButton button * {
-        color: #f5efe8 !important;
+        color: #2a1c13 !important;
+    }
+    [data-testid='stBaseButton-secondary'],
+    .stButton button {
+        background-color: #faf6f0 !important;
+        border-color: rgba(42, 28, 19, 0.35) !important;
     }
     .stButton button:disabled,
     .stButton button:disabled * {
-        color: rgba(245, 239, 232, 0.65) !important;
+        color: rgba(42, 28, 19, 0.5) !important;
     }
     """
     if is_dark_theme
@@ -311,6 +316,11 @@ btn_color_css = (
     .stButton button,
     .stButton button * {
         color: #2a1c13 !important;
+    }
+    [data-testid='stBaseButton-secondary'],
+    .stButton button {
+        background-color: #faf6f0 !important;
+        border-color: rgba(42, 28, 19, 0.35) !important;
     }
     .stButton button:disabled,
     .stButton button:disabled * {
@@ -467,7 +477,7 @@ st.markdown(
             display: block;
         }}
         [data-testid='stFileUploaderDropzone'] {{
-            padding-left: 20px !important;   /* jarak teks/isi dari kiri kotak */
+            padding-left: 10px !important;   /* jarak teks/isi dari kiri kotak */
             padding-right: 20px !important;  /* jarak teks/isi dari kanan kotak */
         }}
         [data-testid='stFileUploaderDropzone'] [data-testid='stIconMaterial'] {{
