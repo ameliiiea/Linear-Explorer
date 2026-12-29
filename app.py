@@ -275,7 +275,7 @@ valid_pages = [
     "Menu",
     "Vector Operations",
     "Geometric Transformations",
-    "Mini Missions",
+    "Mini Quiz",
     "Team Profiles",
 ]
 qp_page = st.query_params.get("page")
@@ -360,12 +360,12 @@ st.markdown(
             .brand-text {{
                 font-size: 1.55rem !important;
             }}
-            [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="mission_tab_"]),
-            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) {{
+            [data-testid="stHorizontalBlock"]:has(button[kind="secondary"][key^="quiz_tab_"]),
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-quiz_tab_"]) {{
                 flex-wrap: wrap !important;
                 gap: 8px !important;
             }}
-            [data-testid="stHorizontalBlock"]:has([class*="st-key-mission_tab_"]) > div {{
+            [data-testid="stHorizontalBlock"]:has([class*="st-key-quiz_tab_"]) > div {{
                 flex: 1 1 calc(50% - 8px) !important;
                 min-width: calc(50% - 8px) !important;
                 max-width: calc(50% - 8px) !important;
@@ -657,7 +657,7 @@ nav_items = [
     ("Menu", "?page=Menu"),
     ("Vector Operations", "?page=Vector+Operations"),
     ("Geometric Transformations", "?page=Geometric+Transformations"),
-    ("Mini Missions", "?page=Mini+Missions"),
+    ("Mini Quiz", "?page=Mini+Quiz"),
     ("Team Profiles", "?page=Team+Profiles"),
 ]
 links_html = "".join(
@@ -862,18 +862,18 @@ if active_page == "Menu":
     st.markdown("### What is Linear Algebra?")
     st.markdown(
         """
-        Think of **Linear Algebra** as a *GPS plus a cheat-code toolkit* for direction and space.
+        Think of **Linear Algebra** as a *GPS plus a cheatcode toolkit* for direction and space.
         While regular algebra usually chases a single number `x`, here you play with **vectors**
         (arrows with direction and length) and **matrices** (grids of numbers that can spin, stretch,
         flip, or slide things around).
 
-        The best part is it's not just exam material—under the hood, **3D games, camera filters,
+        The best part is it's not just material under the hood, **3D games, camera filters,
         animations, and AI** all run on these same moves.
 
         Pick a slide in the top-right corner to jump right in:
         - **Vector Operations** — duel 2D/3D arrows: add, subtract, scale, dot, cross, magnitude, angle, and projection.
         - **Geometric Transformations** — watch matrices reshape images in real time (rotate, scale, reflect, shear, translate).
-        - **Mini Missions** — quick warm-up challenges to test your intuition and parameters.
+        - **Mini Quiz** — quick warm-up challenges to test your intuition and parameters.
         - **Team Profiles** — meet the three people behind this explorer.
         """
     )
@@ -1385,8 +1385,8 @@ elif active_page == "Geometric Transformations":
         )
     c3.image(out, caption="Transformed Image", width="stretch")
 
-elif active_page == "Mini Missions":
-    missions = [
+elif active_page == "Mini Quiz":
+    Quiz = [
         (
             "Classic Length",
             "Given vector A = [3, 4], what is its magnitude ||A||?",
@@ -1417,50 +1417,50 @@ elif active_page == "Mini Missions":
         ),
     ]
 
-    st.session_state.setdefault("unlocked_mission", 0)
-    st.session_state.setdefault("completed_missions", set())
-    st.session_state.setdefault("active_mission", 0)
-    st.session_state.setdefault("mission_feedback", None)
+    st.session_state.setdefault("unlocked_quiz", 0)
+    st.session_state.setdefault("completed_Quiz", set())
+    st.session_state.setdefault("active_quiz", 0)
+    st.session_state.setdefault("quiz_feedback", None)
 
-    completed = st.session_state["completed_missions"]
-    unlocked = min(st.session_state["unlocked_mission"], len(missions) - 1)
-    active_idx = min(st.session_state["active_mission"], unlocked)
+    completed = st.session_state["completed_Quiz"]
+    unlocked = min(st.session_state["unlocked_quiz"], len(Quiz) - 1)
+    active_idx = min(st.session_state["active_quiz"], unlocked)
 
     st.progress(
-        len(completed) / len(missions),
-        text=f"Progress: {len(completed)}/{len(missions)} missions cleared",
+        len(completed) / len(Quiz),
+        text=f"Progress: {len(completed)}/{len(Quiz)} Quiz cleared",
     )
 
-    btn_cols = st.columns(len(missions))
-    for i, (title, *_rest) in enumerate(missions):
+    btn_cols = st.columns(len(Quiz))
+    for i, (title, *_rest) in enumerate(Quiz):
         is_done = i in completed
         is_locked = i > unlocked
         prefix = "✓ " if is_done else ("🔒 " if is_locked else "")
         label = f"{prefix}{i + 1:02d} {title}"
         if btn_cols[i].button(
             label,
-            key=f"mission_tab_{i}",
+            key=f"quiz_tab_{i}",
             disabled=is_locked,
             width="stretch",
         ):
-            st.session_state["active_mission"] = i
-            st.session_state["mission_feedback"] = None
+            st.session_state["active_quiz"] = i
+            st.session_state["quiz_feedback"] = None
             active_idx = i
             st.rerun()
 
-    title, prompt, hint, mode, target = missions[active_idx]
-    st.info(f"**Mission {active_idx + 1:02d} — {title}:** {prompt}")
+    title, prompt, hint, mode, target = Quiz[active_idx]
+    st.info(f"**quiz {active_idx + 1:02d} — {title}:** {prompt}")
 
     ans = st.text_input("Your answer", key=f"ans_{active_idx}")
 
     c_check, c_hint, c_spacer, c_reset = st.columns([1, 1, 1, 1], vertical_alignment="center")
     check_clicked = c_check.button("Check answer", key=f"check_{active_idx}", width="stretch")
     hint_clicked = c_hint.button("Show hint", key=f"hint_{active_idx}", width="stretch")
-    if c_reset.button("Reset progress", key="reset_missions", width="stretch"):
-        st.session_state["unlocked_mission"] = 0
-        st.session_state["completed_missions"] = set()
-        st.session_state["active_mission"] = 0
-        st.session_state["mission_feedback"] = None
+    if c_reset.button("Reset progress", key="reset_Quiz", width="stretch"):
+        st.session_state["unlocked_quiz"] = 0
+        st.session_state["completed_Quiz"] = set()
+        st.session_state["active_quiz"] = 0
+        st.session_state["quiz_feedback"] = None
         st.rerun()
 
     if check_clicked:
@@ -1478,33 +1478,33 @@ elif active_page == "Mini Missions":
 
         if ok:
             completed.add(active_idx)
-            st.session_state["completed_missions"] = completed
-            if active_idx + 1 < len(missions):
+            st.session_state["completed_Quiz"] = completed
+            if active_idx + 1 < len(Quiz):
                 next_idx = active_idx + 1
-                st.session_state["unlocked_mission"] = max(
-                    st.session_state["unlocked_mission"], next_idx
+                st.session_state["unlocked_quiz"] = max(
+                    st.session_state["unlocked_quiz"], next_idx
                 )
-                st.session_state["active_mission"] = next_idx
-                st.session_state["mission_feedback"] = (
+                st.session_state["active_quiz"] = next_idx
+                st.session_state["quiz_feedback"] = (
                     "success",
-                    f"Correct! Mission {next_idx + 1:02d} unlocked.",
+                    f"Correct! quiz {next_idx + 1:02d} unlocked.",
                 )
             else:
-                st.session_state["mission_feedback"] = (
+                st.session_state["quiz_feedback"] = (
                     "success",
-                    "Correct! All missions completed.",
+                    "Correct! All Quiz completed.",
                 )
             st.rerun()
         else:
-            st.session_state["mission_feedback"] = (
+            st.session_state["quiz_feedback"] = (
                 "error",
                 "Not quite yet. Try again or check the hint.",
             )
 
     if hint_clicked:
-        st.session_state["mission_feedback"] = ("warning", hint)
+        st.session_state["quiz_feedback"] = ("warning", hint)
 
-    feedback = st.session_state.get("mission_feedback")
+    feedback = st.session_state.get("quiz_feedback")
     if feedback:
         kind, msg = feedback
         if kind == "success":
